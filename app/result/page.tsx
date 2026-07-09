@@ -2,15 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { QuizAnswers } from "../lib/quizTypes";
 import { getSleepResult, SleepResult } from "../lib/resultEngine";
+import { QuizAnswers } from "../lib/quizTypes";
 import { loadSleepCheck } from "../lib/sleepStorage";
+import { trackEvent } from "../lib/clientEvents";
+import { SleepSoundPreview } from "../components/audio/SleepSoundPreview";
+import { ProductComboSection } from "../components/products/ProductComboSection";
+import { LeadCaptureModal } from "../components/leads/LeadCaptureModal";
 
 export default function ResultPage() {
   const router = useRouter();
 
   const [answers, setAnswers] = useState<QuizAnswers>({});
   const [result, setResult] = useState<SleepResult | null>(null);
+  const [showLeadModal, setShowLeadModal] = useState(false);
 
   useEffect(() => {
     const storedData = loadSleepCheck();
@@ -18,7 +23,32 @@ export default function ResultPage() {
 
     setAnswers(storedData.answers);
     setResult(nextResult);
+
+    trackEvent({
+      eventName: "result_viewed",
+      resultId: nextResult.id,
+      comboId: nextResult.comboId,
+    });
   }, []);
+
+  function openLeadModal(source = "unknown") {
+    if (result) {
+      trackEvent({
+        eventName: "lead_modal_opened",
+        resultId: result.id,
+        comboId: result.comboId,
+        metadata: {
+          source,
+        },
+      });
+    }
+
+    setShowLeadModal(true);
+  }
+
+  function closeLeadModal() {
+    setShowLeadModal(false);
+  }
 
   if (!result) {
     return (
@@ -86,20 +116,40 @@ export default function ResultPage() {
             ))}
           </div>
 
-          <div className="glass-card mt-8 rounded-[2rem] p-5">
-            <p className="text-sm font-medium text-white/85">
-              Phiên âm thanh gợi ý
-            </p>
-
-            <p className="mt-2 text-sm leading-6 text-white/52">
-              Bước sau mình sẽ thêm bản nghe thử 30 giây. Sau 30 giây, modal sẽ
-              hiện để người dùng điền email hoặc số điện thoại nhận bản full.
-            </p>
-
-            <button className="mt-5 w-full rounded-2xl bg-gradient-to-r from-violet-500 to-blue-500 px-5 py-4 text-sm font-medium text-white shadow-[0_0_36px_rgba(139,92,246,0.35)] active:scale-[0.99]">
-              Nghe thử 30 giây
-            </button>
+          <div className="mt-8">
+            <SleepSoundPreview
+            durationSeconds={30}
+            onStarted={() => {
+              trackEvent({
+                eventName: "audio_preview_started",
+                resultId: result.id,
+                comboId: result.comboId,
+              });
+            }}
+            onStopped={({ elapsedSeconds }) => {
+              trackEvent({
+                eventName: "audio_preview_stopped",
+                resultId: result.id,
+                comboId: result.comboId,
+                metadata: {
+                  elapsedSeconds,
+                },
+              });
+            }}
+            onCompleted={() => {
+              trackEvent({
+                eventName: "audio_preview_completed",
+                resultId: result.id,
+                comboId: result.comboId,
+              });
+            }}
+            onRequestFull={(source) => {
+              openLeadModal(source);
+            }}
+          />
           </div>
+
+          <ProductComboSection comboId={result.comboId} resultId={result.id} />
 
           <button
             onClick={() => router.push("/quiz")}
@@ -109,6 +159,13 @@ export default function ResultPage() {
           </button>
         </section>
       </div>
+
+      <LeadCaptureModal
+        open={showLeadModal}
+        result={result}
+        answers={answers}
+        onClose={closeLeadModal}
+      />
     </main>
   );
 }
