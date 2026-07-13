@@ -38,16 +38,30 @@ export function QuizStepView({
 
   const hasSelectedOther =
     step.allowOther &&
-    step.type === "multi" &&
-    Array.isArray(selectedValues) &&
-    selectedValues.includes(otherOptionLabel);
+    (step.type === "multi"
+      ? Array.isArray(selectedValues) &&
+        selectedValues.includes(otherOptionLabel)
+      : selectedValues === otherOptionLabel);
+
+  const questionTitleId = `question-${step.id}`;
+  const otherHintId = `${step.id}-other-hint`;
 
   function handleOptionClick(option: string) {
     if (step.type === "single") {
-      onChange({
+      const nextAnswers: QuizAnswers = {
         ...answers,
         [step.id]: option,
-      });
+      };
+
+      if (
+        step.allowOther &&
+        option !== otherOptionLabel &&
+        otherAnswerKey
+      ) {
+        nextAnswers[otherAnswerKey] = "";
+      }
+
+      onChange(nextAnswers);
 
       return;
     }
@@ -86,10 +100,15 @@ export function QuizStepView({
   }
 
   return (
-    <>
-      <p className="text-sm text-violet-200/80">{step.stepLabel}</p>
+    <section aria-labelledby={questionTitleId}>
+      <p className="text-xs font-medium tracking-wide text-violet-200/75">
+        {step.stepLabel}
+      </p>
 
-      <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight">
+      <h1
+        id={questionTitleId}
+        className="mt-2 text-[1.75rem] font-semibold leading-[1.25] tracking-tight sm:text-3xl"
+      >
         {step.title}
       </h1>
 
@@ -97,7 +116,7 @@ export function QuizStepView({
         {step.description}
       </p>
 
-      <div className="mt-7 space-y-3">
+      <div className="mt-6 space-y-2.5">
         {step.options.map((option) => {
           const isSelected =
             step.type === "single"
@@ -126,7 +145,10 @@ export function QuizStepView({
             </label>
 
             {step.otherHint && (
-              <p className="mt-1 text-xs leading-5 text-white/48">
+              <p
+                id={otherHintId}
+                className="mt-1.5 text-xs leading-5 text-white/48"
+              >
                 {step.otherHint}
               </p>
             )}
@@ -137,10 +159,11 @@ export function QuizStepView({
               onChange={(event) => handleOtherTextChange(event.target.value)}
               maxLength={step.otherMaxLength ?? 120}
               rows={3}
+              aria-describedby={step.otherHint ? otherHintId : undefined}
               placeholder={
                 step.otherPlaceholder ?? "Viết trong một câu ngắn..."
               }
-              className="mt-3 w-full resize-none rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white outline-none placeholder:text-white/28 focus:border-violet-300/60"
+              className="mt-3 w-full resize-none rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm leading-5 text-white outline-none placeholder:text-white/28 focus:border-violet-300/60"
             />
 
             <div className="mt-2 text-right text-xs text-white/35">
@@ -149,6 +172,6 @@ export function QuizStepView({
           </div>
         )}
       </div>
-    </>
+    </section>
   );
 }

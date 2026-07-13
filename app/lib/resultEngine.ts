@@ -1,13 +1,25 @@
+import {
+  getGuidedSession,
+  GuidedSessionId,
+} from "./guidedSessions";
 import type { QuizAnswers } from "./quizTypes";
 
 export type SleepResult = {
-  id: string;
+  id: GuidedSessionId;
+  sessionId: GuidedSessionId;
   title: string;
   subtitle: string;
   description: string;
   chips: string[];
-  soundPresetId: string;
   comboId: string;
+};
+
+type SessionScore = Record<GuidedSessionId, number>;
+
+const sessionComboIds: Record<GuidedSessionId, string> = {
+  "session-1": "overthinking-kit",
+  "session-2": "body-calm-kit",
+  "session-3": "light-sleeper-kit",
 };
 
 function getArrayValue(value: string | string[] | undefined): string[] {
@@ -21,107 +33,78 @@ function getStringValue(value: string | string[] | undefined): string {
   return "";
 }
 
-const sleepResults: Record<string, SleepResult> = {
-  overthinking: {
-    id: "overthinking",
-    title: "Reset suy nghĩ",
-    subtitle: "Đầu bạn đang chạy nhiều hơn cơ thể.",
-    description:
-      "Tối nay bạn không cần cố ép mình ngủ ngay. Điều cần làm là giúp đầu óc chậm lại, giảm bám vào suy nghĩ và chuyển sang một nền âm đều hơn.",
-    chips: ["Brown noise", "Theta nhẹ", "Fade chậm", "Routine ngắn"],
-    soundPresetId: "overthinking-reset",
-    comboId: "overthinking-kit",
-  },
+function createSleepResult(sessionId: GuidedSessionId): SleepResult {
+  const session = getGuidedSession(sessionId);
 
-  lightSleeper: {
-    id: "lightSleeper",
-    title: "Ngủ chập chờn",
-    subtitle: "Bạn dễ bị kéo ra khỏi giấc ngủ.",
-    description:
-      "Vấn đề chính có thể không phải là thiếu cố gắng, mà là môi trường hoặc hệ thần kinh đang quá nhạy. Bạn cần một setup giúp giảm kích thích và giữ nền ngủ ổn định hơn.",
-    chips: ["Brown noise dày", "Delta nhẹ", "Chặn kích thích", "Ổn định môi trường"],
-    soundPresetId: "light-sleeper-shield",
-    comboId: "light-sleeper-kit",
-  },
+  return {
+    id: sessionId,
+    sessionId,
+    title: session.title,
 
-  screenDownshift: {
-    id: "screenDownshift",
-    title: "Tắt kích thích",
-    subtitle: "Não vẫn còn ở chế độ màn hình.",
-    description:
-      "Khi dùng điện thoại khuya, não dễ giữ trạng thái tỉnh. Bạn cần một bước chuyển nhẹ: giảm ánh sáng, giảm tương tác và dùng âm thanh đều để hạ nhịp dần.",
-    chips: ["Pink noise", "528Hz rất nhẹ", "Downshift 7 phút", "Giảm ánh sáng"],
-    soundPresetId: "screen-downshift",
-    comboId: "screen-reset-kit",
-  },
+    // TODO: Điền nội dung phụ sau khi chốt nội dung của ba phiên.
+    subtitle: "",
 
-  bodyCalm: {
-    id: "bodyCalm",
-    title: "Dịu cơ thể",
-    subtitle: "Cơ thể chưa thật sự chịu nghỉ.",
-    description:
-      "Nếu cơ thể bồn chồn hoặc căng, hãy ưu tiên làm dịu cảm giác vật lý trước. Một nền âm chậm, ít biến động và routine thả lỏng ngắn sẽ phù hợp hơn.",
-    chips: ["Low hum", "Breathing pulse", "Dịu cơ thể", "Không melody"],
-    soundPresetId: "body-calm",
-    comboId: "body-calm-kit",
-  },
+    description: session.description,
 
-  generalDownshift: {
-    id: "generalDownshift",
-    title: "Chậm lại",
-    subtitle: "Bạn cần một bước chuyển mềm trước khi ngủ.",
-    description:
-      "Kết quả của bạn chưa nghiêng hẳn về một nhóm cụ thể. Tối nay, hãy bắt đầu bằng một phiên âm thanh ngắn, đều và nhẹ để đầu óc có thời gian chậm xuống.",
-    chips: ["Brown noise", "Fade nhẹ", "Âm đều", "Không cần đăng ký"],
-    soundPresetId: "general-downshift",
-    comboId: "general-kit",
-  },
-};
+    // TODO: Điền các dấu hiệu ghép phiên sau khi chốt lại bộ câu hỏi.
+    chips: [],
+
+    comboId: sessionComboIds[sessionId],
+  };
+}
+
+function getHighestScoringSession(score: SessionScore): GuidedSessionId {
+  return (Object.entries(score) as Array<[GuidedSessionId, number]>).sort(
+    (firstSession, secondSession) => secondSession[1] - firstSession[1],
+  )[0][0];
+}
 
 export function getSleepResult(answers: QuizAnswers): SleepResult {
   const mainProblem = getArrayValue(answers.mainProblem);
   const sleepPattern = getStringValue(answers.sleepPattern);
 
-  const score = {
-    overthinking: 0,
-    lightSleeper: 0,
-    screenDownshift: 0,
-    bodyCalm: 0,
-    generalDownshift: 1,
+  const score: SessionScore = {
+    // Phiên 1 hiện nhận các tín hiệu liên quan tới đầu óc còn hoạt động.
+    "session-1": 1,
+
+    // Phiên 2 hiện nhận các tín hiệu liên quan tới căng hoặc bồn chồn cơ thể.
+    "session-2": 0,
+
+    // Phiên 3 hiện nhận các tín hiệu liên quan tới tỉnh giữa đêm hoặc ngủ chập chờn.
+    "session-3": 0,
   };
 
   if (mainProblem.includes("Suy nghĩ nhiều")) {
-    score.overthinking += 3;
-  }
-
-  if (mainProblem.includes("Căng thẳng")) {
-    score.overthinking += 2;
-    score.bodyCalm += 1;
+    score["session-1"] += 4;
   }
 
   if (mainProblem.includes("Dùng điện thoại khuya")) {
-    score.screenDownshift += 4;
+    score["session-1"] += 3;
   }
 
-  if (mainProblem.includes("Nhạy tiếng ồn")) {
-    score.lightSleeper += 3;
-  }
-
-  if (mainProblem.includes("Hay tỉnh lúc 2AM")) {
-    score.lightSleeper += 3;
-  }
-
-  if (mainProblem.includes("Ngủ chập chờn")) {
-    score.lightSleeper += 3;
+  if (mainProblem.includes("Căng thẳng")) {
+    score["session-1"] += 2;
+    score["session-2"] += 1;
   }
 
   if (mainProblem.includes("Bồn chồn cơ thể")) {
-    score.bodyCalm += 4;
+    score["session-2"] += 5;
+  }
+
+  if (mainProblem.includes("Hay tỉnh lúc 2AM")) {
+    score["session-3"] += 4;
+  }
+
+  if (mainProblem.includes("Ngủ chập chờn")) {
+    score["session-3"] += 4;
+  }
+
+  if (mainProblem.includes("Nhạy tiếng ồn")) {
+    score["session-3"] += 2;
   }
 
   if (sleepPattern === "Khó vào giấc") {
-    score.overthinking += 2;
-    score.screenDownshift += 1;
+    score["session-1"] += 2;
   }
 
   if (
@@ -130,10 +113,10 @@ export function getSleepResult(answers: QuizAnswers): SleepResult {
     sleepPattern === "Dậy sớm rồi không ngủ lại được" ||
     sleepPattern === "Ngủ chập chờn"
   ) {
-    score.lightSleeper += 2;
+    score["session-3"] += 3;
   }
 
-  const resultId = Object.entries(score).sort((a, b) => b[1] - a[1])[0][0];
+  const sessionId = getHighestScoringSession(score);
 
-  return sleepResults[resultId] ?? sleepResults.generalDownshift;
-}   
+  return createSleepResult(sessionId);
+}

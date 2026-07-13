@@ -15,28 +15,30 @@ export function QuizOption({
 }: QuizOptionProps) {
   const selectedClass =
     accent === "sky"
-      ? "border-sky-300/60 bg-sky-500/25 text-white shadow-[0_0_30px_rgba(56,189,248,0.22)]"
-      : "border-violet-300/60 bg-violet-500/35 text-white shadow-[0_0_30px_rgba(139,92,246,0.25)]";
+      ? "border-sky-300/55 bg-sky-500/20 text-white shadow-[0_0_24px_rgba(56,189,248,0.16)]"
+      : "border-violet-300/55 bg-violet-500/25 text-white shadow-[0_0_24px_rgba(139,92,246,0.18)]";
 
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={selected}
       className={[
-        "flex min-h-14 w-full items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm transition active:scale-[0.99]",
+        "flex min-h-13 w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left text-sm leading-5 transition-[border-color,background-color,color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300/60 active:scale-[0.99]",
         selected
           ? selectedClass
-          : "border-white/10 bg-white/[0.06] text-white/78",
+          : "border-white/8 bg-white/[0.045] text-white/72",
       ].join(" ")}
     >
       <span>{label}</span>
 
       <span
+        aria-hidden="true"
         className={[
-          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs",
+          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] transition-colors",
           selected
-            ? "border-white/50 bg-white/20 text-white"
-            : "border-white/15 text-white/30",
+            ? "border-white/55 bg-white/18 text-white"
+            : "border-white/15 bg-black/10 text-transparent",
         ].join(" ")}
       >
         {selected ? "✓" : ""}
