@@ -9,7 +9,10 @@ export type GuidedSession = {
   audioUrl: string;
   audioFormat: GuidedSessionAudioFormat;
   previewSeconds: number;
+  messengerKeyword: string;
 };
+
+export const GUIDED_SESSION_PREVIEW_SECONDS = 30;
 
 export const guidedSessions: Record<GuidedSessionId, GuidedSession> = {
   "session-1": {
@@ -21,10 +24,12 @@ export const guidedSessions: Record<GuidedSessionId, GuidedSession> = {
     // TODO: Điền mô tả ngắn cho phiên thứ nhất.
     description: "",
 
-    // TODO: Điền đường dẫn tới một file MP3 hoặc WAV.
-    audioUrl: "",
+    // TODO: Đặt file trong public/audio rồi điền đường dẫn, ví dụ:
+    // "/audio/session-1.mp3" hoặc "/audio/session-1.wav".
+    audioUrl: "/audio/test1.mp3",
     audioFormat: "mp3",
-    previewSeconds: 30,
+    previewSeconds: GUIDED_SESSION_PREVIEW_SECONDS,
+    messengerKeyword: "VAOGIAC1",
   },
 
   "session-2": {
@@ -36,10 +41,12 @@ export const guidedSessions: Record<GuidedSessionId, GuidedSession> = {
     // TODO: Điền mô tả ngắn cho phiên thứ hai.
     description: "",
 
-    // TODO: Điền đường dẫn tới một file MP3 hoặc WAV.
-    audioUrl: "",
+    // TODO: Đặt file trong public/audio rồi điền đường dẫn, ví dụ:
+    // "/audio/session-2.mp3" hoặc "/audio/session-2.wav".
+    audioUrl: "/audio/test1.mp3",
     audioFormat: "mp3",
-    previewSeconds: 30,
+    previewSeconds: GUIDED_SESSION_PREVIEW_SECONDS,
+    messengerKeyword: "VAOGIAC2",
   },
 
   "session-3": {
@@ -51,10 +58,12 @@ export const guidedSessions: Record<GuidedSessionId, GuidedSession> = {
     // TODO: Điền mô tả ngắn cho phiên thứ ba.
     description: "",
 
-    // TODO: Điền đường dẫn tới một file MP3 hoặc WAV.
-    audioUrl: "",
+    // TODO: Đặt file trong public/audio rồi điền đường dẫn, ví dụ:
+    // "/audio/session-3.mp3" hoặc "/audio/session-3.wav".
+    audioUrl: "/audio/test1.mp3",
     audioFormat: "mp3",
-    previewSeconds: 30,
+    previewSeconds: GUIDED_SESSION_PREVIEW_SECONDS,
+    messengerKeyword: "VAOGIAC3",
   },
 };
 

@@ -1,4 +1,4 @@
-export type ContactType = "email" | "phone";
+export type ContactType = "email";
 
 export type ContactValidation = {
   valid: boolean;
@@ -6,24 +6,8 @@ export type ContactValidation = {
   message?: string;
 };
 
-function normalizePhoneNumber(value: string) {
-  let phone = value.trim().replace(/[^\d+]/g, "");
-
-  if (phone.startsWith("+84")) {
-    phone = `0${phone.slice(3)}`;
-  } else if (phone.startsWith("84")) {
-    phone = `0${phone.slice(2)}`;
-  }
-
-  return phone;
-}
-
 export function normalizeContact(value: string, type: ContactType) {
-  if (type === "email") {
-    return `email:${value.trim().toLowerCase()}`;
-  }
-
-  return `phone:${normalizePhoneNumber(value)}`;
+  return `${type}:${value.trim().toLowerCase()}`;
 }
 
 export function validateContact(value: string): ContactValidation {
@@ -32,7 +16,7 @@ export function validateContact(value: string): ContactValidation {
   if (!cleanValue) {
     return {
       valid: false,
-      message: "Hãy nhập email hoặc số điện thoại.",
+      message: "Hãy nhập địa chỉ email.",
     };
   }
 
@@ -46,18 +30,8 @@ export function validateContact(value: string): ContactValidation {
     };
   }
 
-  const normalizedPhone = normalizePhoneNumber(cleanValue);
-  const vietnamPhoneRegex = /^0(3|5|7|8|9)\d{8}$/;
-
-  if (vietnamPhoneRegex.test(normalizedPhone)) {
-    return {
-      valid: true,
-      type: "phone",
-    };
-  }
-
   return {
     valid: false,
-    message: "Nhập email hợp lệ hoặc số điện thoại Việt Nam hợp lệ.",
+    message: "Hãy nhập một địa chỉ email hợp lệ.",
   };
 }

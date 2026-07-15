@@ -1,8 +1,8 @@
 "use client";
 
 import { trackEvent } from "@/app/lib/clientEvents";
-import { ProductCombo } from "@/app/lib/productCombos";
-import { useEffect, useState } from "react";
+import { getProductCombo } from "@/app/lib/productCombos";
+import Image from "next/image";
 
 type ProductComboSectionProps = {
   comboId: string;
@@ -13,52 +13,7 @@ export function ProductComboSection({
   comboId,
   resultId,
 }: ProductComboSectionProps) {
-  const [combo, setCombo] = useState<ProductCombo | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadCombo() {
-      try {
-        const response = await fetch(`/api/product-combos/${comboId}`, {
-          cache: "no-store",
-        });
-
-        if (!response.ok) {
-          throw new Error("Cannot fetch product combo");
-        }
-
-        const data = (await response.json()) as ProductCombo;
-
-        if (active) {
-          setCombo(data);
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        if (active) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadCombo();
-
-    return () => {
-      active = false;
-    };
-  }, [comboId]);
-
-  if (isLoading) {
-    return (
-      <section className="mt-8 glass-card rounded-[2rem] p-5">
-        <p className="text-sm text-white/55">Đang tải gợi ý sản phẩm...</p>
-      </section>
-    );
-  }
-
-  if (!combo) return null;
+  const combo = getProductCombo(comboId);
 
   return (
     <section className="mt-8 glass-card rounded-[2rem] p-5">
@@ -81,8 +36,13 @@ export function ProductComboSection({
           <a
             key={product.id}
             href={product.affiliateUrl}
+            aria-label={`Xem gợi ý: ${product.title}`}
             target={product.affiliateUrl === "#" ? undefined : "_blank"}
-            rel={product.affiliateUrl === "#" ? undefined : "noreferrer"}
+            rel={
+              product.affiliateUrl === "#"
+                ? undefined
+                : "noopener noreferrer sponsored"
+            }
             onClick={(event) => {
               if (product.affiliateUrl === "#") {
                 event.preventDefault();
@@ -102,9 +62,11 @@ export function ProductComboSection({
           >
             <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/25 via-blue-500/15 to-white/5">
               {product.imageUrl ? (
-                <img
+                <Image
                   src={product.imageUrl}
                   alt={product.title}
+                  fill
+                  sizes="96px"
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -131,14 +93,16 @@ export function ProductComboSection({
                 {product.reason}
               </p>
 
-              <p className="mt-2 text-xs text-violet-200/75">Xem gợi ý →</p>
+              <span className="mt-2 block text-xs text-violet-200/75">
+                Xem gợi ý →
+              </span>
             </div>
           </a>
         ))}
       </div>
 
       <p className="mt-4 text-center text-[11px] leading-5 text-white/32">
-        Đây là gợi ý theo kết quả Sleep Check, không phải lời khuyên y tế.
+        Đây là gợi ý theo kết quả kiểm tra giấc ngủ, không phải lời khuyên y tế.
       </p>
     </section>
   );

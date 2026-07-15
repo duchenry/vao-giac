@@ -1,6 +1,6 @@
 import {
   getGuidedSession,
-  GuidedSessionId,
+  type GuidedSessionId,
 } from "./guidedSessions";
 import type { QuizAnswers } from "./quizTypes";
 
@@ -10,7 +10,6 @@ export type SleepResult = {
   title: string;
   subtitle: string;
   description: string;
-  chips: string[];
   comboId: string;
 };
 
@@ -45,10 +44,6 @@ function createSleepResult(sessionId: GuidedSessionId): SleepResult {
     subtitle: "",
 
     description: session.description,
-
-    // TODO: Điền các dấu hiệu ghép phiên sau khi chốt lại bộ câu hỏi.
-    chips: [],
-
     comboId: sessionComboIds[sessionId],
   };
 }

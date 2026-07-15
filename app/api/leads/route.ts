@@ -1,4 +1,8 @@
 import { normalizeContact, validateContact } from "@/app/lib/contactValidation";
+import {
+  getGuidedSession,
+  type GuidedSessionId,
+} from "@/app/lib/guidedSessions";
 import { createSupabaseAdmin } from "@/app/lib/supabaseAdmin";
 import { NextResponse } from "next/server";
 
@@ -10,6 +14,43 @@ type LeadRequestBody = {
   answers?: Record<string, unknown>;
 };
 
+type BrevoContactSyncStatus =
+  | "synced"
+  | "not-configured"
+  | "missing-audio"
+  | "failed";
+
+const brevoSyncErrors: Record<
+  Exclude<BrevoContactSyncStatus, "synced">,
+  { message: string; status: number }
+> = {
+  "not-configured": {
+    message:
+      "Kênh email đang được hoàn thiện. Bạn có thể nhận phiên ngay qua Messenger.",
+    status: 503,
+  },
+  "missing-audio": {
+    message:
+      "Phiên nghe này chưa sẵn sàng để gửi qua email. Bạn có thể nhận phiên qua Messenger.",
+    status: 503,
+  },
+  failed: {
+    message:
+      "Chưa thể chuyển yêu cầu sang hệ thống email. Bạn có thể thử lại sau hoặc nhận phiên qua Messenger.",
+    status: 502,
+  },
+};
+
+const guidedSessionIds: GuidedSessionId[] = [
+  "session-1",
+  "session-2",
+  "session-3",
+];
+
+function isGuidedSessionId(value: string): value is GuidedSessionId {
+  return guidedSessionIds.includes(value as GuidedSessionId);
+}
+
 function getOtherText(answers: Record<string, unknown>) {
   const value = answers.mainProblemOther;
 
@@ -20,29 +61,110 @@ function getOtherText(answers: Record<string, unknown>) {
   return cleanValue.length > 0 ? cleanValue : null;
 }
 
+function getAbsoluteUrl(path: string, requestUrl: string) {
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const baseUrl = configuredSiteUrl || new URL(requestUrl).origin;
+
+  return new URL(path, baseUrl).toString();
+}
+
+function getPositiveInteger(value: string | undefined) {
+  const parsedValue = Number(value?.trim());
+
+  return Number.isInteger(parsedValue) && parsedValue > 0 ? parsedValue : null;
+}
+
+async function syncBrevoContact({
+  email,
+  sessionId,
+  requestUrl,
+}: {
+  email: string;
+  sessionId: GuidedSessionId;
+  requestUrl: string;
+}): Promise<BrevoContactSyncStatus> {
+  const brevoApiKey = process.env.BREVO_API_KEY?.trim();
+  const brevoListId = getPositiveInteger(process.env.BREVO_LIST_ID);
+  const session = getGuidedSession(sessionId);
+
+  // TODO: Tạo một List trong Brevo rồi điền ID vào BREVO_LIST_ID.
+  // TODO: Tạo ba Contact attributes dạng text trong Brevo:
+  // VAOGIAC_SESSION, VAOGIAC_TITLE và VAOGIAC_AUDIO_URL.
+  if (!brevoApiKey || !brevoListId) {
+    return "not-configured";
+  }
+
+  // TODO: Điền audioUrl của cả ba phiên trong guidedSessions.ts.
+  if (!session.audioUrl) return "missing-audio";
+
+
+  const sessionTitle = session.title || "Phiên nghe dành cho tối nay";
+  const audioUrl = getAbsoluteUrl(session.audioUrl, requestUrl);
+
+  try {
+    const response = await fetch("https://api.brevo.com/v3/contacts", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "api-key": brevoApiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email,
+        listIds: [brevoListId],
+        updateEnabled: true,
+        attributes: {
+          VAOGIAC_SESSION: sessionId,
+          VAOGIAC_TITLE: sessionTitle,
+          VAOGIAC_AUDIO_URL: audioUrl,
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      console.error("Brevo contact sync error:", await response.text());
+      return "failed";
+    }
+
+    return "synced";
+  } catch (error) {
+    console.error("Brevo contact connection error:", error);
+    return "failed";
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as LeadRequestBody;
+    const cleanEmail = body.contact?.trim() ?? "";
+    const validation = validateContact(cleanEmail);
 
-    const cleanContact = body.contact?.trim() ?? "";
-    const validation = validateContact(cleanContact);
-
-    if (!validation.valid || !validation.type) {
+    if (!validation.valid || validation.type !== "email") {
       return NextResponse.json(
         {
-          error: validation.message ?? "Thông tin liên hệ chưa hợp lệ.",
+          error: "Hãy nhập một địa chỉ email hợp lệ.",
         },
-        { status: 400 }
+        { status: 400 },
+      );
+    }
+
+    const rawResultId = body.resultId?.trim() ?? "";
+
+    if (!isGuidedSessionId(rawResultId)) {
+      return NextResponse.json(
+        {
+          error: "Không xác định được phiên nghe phù hợp.",
+        },
+        { status: 400 },
       );
     }
 
     const now = new Date().toISOString();
     const answers = body.answers ?? {};
-    const resultId = body.resultId ?? null;
+    const resultId = rawResultId;
     const comboId = body.comboId ?? null;
     const anonymousId = body.anonymousId ?? null;
-    const normalizedContact = normalizeContact(cleanContact, validation.type);
-
+    const normalizedContact = normalizeContact(cleanEmail, "email");
     const supabase = createSupabaseAdmin();
 
     const { data: lead, error: leadError } = await supabase
@@ -51,15 +173,15 @@ export async function POST(request: Request) {
         {
           anonymous_id: anonymousId,
           normalized_contact: normalizedContact,
-          contact: cleanContact,
-          contact_type: validation.type,
+          contact: cleanEmail,
+          contact_type: "email",
           result_id: resultId,
           combo_id: comboId,
           updated_at: now,
         },
         {
           onConflict: "normalized_contact",
-        }
+        },
       )
       .select("id")
       .single();
@@ -69,9 +191,9 @@ export async function POST(request: Request) {
 
       return NextResponse.json(
         {
-          error: "Không thể lưu thông tin liên hệ.",
+          error: "Không thể lưu email lúc này.",
         },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -89,12 +211,18 @@ export async function POST(request: Request) {
         },
         {
           onConflict: "lead_id",
-        }
+        },
       );
 
     if (submissionError) {
       console.error("Submission upsert error:", submissionError);
     }
+
+    const brevoContactSync = await syncBrevoContact({
+      email: cleanEmail,
+      sessionId: resultId,
+      requestUrl: request.url,
+    });
 
     await supabase.from("events").insert({
       anonymous_id: anonymousId,
@@ -102,23 +230,40 @@ export async function POST(request: Request) {
       result_id: resultId,
       combo_id: comboId,
       metadata: {
-        contactType: validation.type,
+        contactType: "email",
         leadId: lead.id,
+        brevoContactSync,
       },
     });
+
+    if (brevoContactSync !== "synced") {
+      const syncError = brevoSyncErrors[brevoContactSync];
+
+      return NextResponse.json(
+        {
+          ok: false,
+          leadSaved: true,
+          leadId: lead.id,
+          brevoContactSync,
+          error: syncError.message,
+        },
+        { status: syncError.status },
+      );
+    }
 
     return NextResponse.json({
       ok: true,
       leadId: lead.id,
+      brevoContactSync,
     });
   } catch (error) {
     console.error("Lead API error:", error);
 
     return NextResponse.json(
       {
-        error: "Có lỗi xảy ra khi lưu thông tin.",
+        error: "Có lỗi xảy ra khi lưu email.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

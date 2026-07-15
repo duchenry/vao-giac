@@ -47,8 +47,8 @@ export const productCombos: Record<string, ProductCombo> = {
         tag: "Tối hơn",
         reason:
           "Giảm ánh sáng lọt vào mắt, đặc biệt nếu phòng có đèn hoặc màn hình thiết bị.",
-        imageUrl: null,
-        affiliateUrl: "#",
+        imageUrl: "/products/anhaff.jpg",
+        affiliateUrl: "https://vao-giac.vercel.app",
       },
     ],
   },
@@ -84,8 +84,8 @@ export const productCombos: Record<string, ProductCombo> = {
         tag: "Giảm nhiễu",
         reason:
           "Giúp giảm ánh sáng và tiếng động lọt vào từ bên ngoài phòng.",
-        imageUrl: null,
-        affiliateUrl: "#",
+        imageUrl: "/products/anhaff.jpg",
+        affiliateUrl: "https://vao-giac.vercel.app",
       },
     ],
   },
@@ -121,8 +121,8 @@ export const productCombos: Record<string, ProductCombo> = {
         tag: "Bớt lướt",
         reason:
           "Tạo một khoảng cách vật lý nhỏ để giảm thói quen với tay lấy điện thoại.",
-        imageUrl: null,
-        affiliateUrl: "#",
+        imageUrl: "/products/anhaff.jpg",
+        affiliateUrl: "https://vao-giac.vercel.app",
       },
     ],
   },
@@ -158,8 +158,8 @@ export const productCombos: Record<string, ProductCombo> = {
         tag: "Cảm giác an toàn",
         reason:
           "Một lớp chăn nhẹ có thể giúp cơ thể dễ ổn định hơn khi nằm.",
-        imageUrl: null,
-        affiliateUrl: "#",
+        imageUrl: "/products/anhaff.jpg",
+        affiliateUrl: "https://vao-giac.vercel.app",
       },
     ],
   },
@@ -177,8 +177,8 @@ export const productCombos: Record<string, ProductCombo> = {
         tag: "Dễ thử",
         reason:
           "Một thay đổi nhỏ nhưng có thể giúp giảm ánh sáng gây nhiễu.",
-        imageUrl: null,
-        affiliateUrl: "#",
+        imageUrl: "/products/anhaff.jpg",
+        affiliateUrl: "https://vao-giac.vercel.app",
       },
       {
         id: "basic-notebook",
@@ -195,8 +195,8 @@ export const productCombos: Record<string, ProductCombo> = {
         tag: "Dịu hơn",
         reason:
           "Giúp buổi tối bớt gắt hơn so với ánh sáng trắng hoặc màn hình.",
-        imageUrl: null,
-        affiliateUrl: "#",
+        imageUrl: "/products/anhaff.jpg",
+        affiliateUrl: "https://vao-giac.vercel.app",
       },
     ],
   },

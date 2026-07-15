@@ -9,6 +9,7 @@ import { trackEvent } from "../lib/clientEvents";
 import { SleepSoundPreview } from "../components/audio/SleepSoundPreview";
 import { ProductComboSection } from "../components/products/ProductComboSection";
 import { LeadCaptureModal } from "../components/leads/LeadCaptureModal";
+import { getGuidedSession } from "../lib/guidedSessions";
 
 export default function ResultPage() {
   const router = useRouter();
@@ -16,25 +17,25 @@ export default function ResultPage() {
   const [answers, setAnswers] = useState<QuizAnswers>({});
   const [result, setResult] = useState<SleepResult | null>(null);
   const [showLeadModal, setShowLeadModal] = useState(false);
-
+  
   useEffect(() => {
     const frameId = window.requestAnimationFrame(() => {
       const storedData = loadSleepCheck();
       const nextResult = getSleepResult(storedData.answers);
-
+      
       setAnswers(storedData.answers);
       setResult(nextResult);
-
+      
       trackEvent({
         eventName: "result_viewed",
         resultId: nextResult.id,
         comboId: nextResult.comboId,
       });
     });
-
+    
     return () => window.cancelAnimationFrame(frameId);
   }, []);
-
+  
   function openLeadModal(source = "unknown") {
     if (result) {
       trackEvent({
@@ -49,11 +50,11 @@ export default function ResultPage() {
 
     setShowLeadModal(true);
   }
-
+  
   function closeLeadModal() {
     setShowLeadModal(false);
   }
-
+  
   if (!result) {
     return (
       <main className="cosmic-shell min-h-dvh px-4 py-5">
@@ -63,7 +64,8 @@ export default function ResultPage() {
       </main>
     );
   }
-
+  const guidedSession = getGuidedSession(result.sessionId);
+  
   return (
     <main className="cosmic-shell min-h-dvh px-4 py-5">
       <div className="relative z-10 mx-auto w-full max-w-md">
@@ -143,7 +145,8 @@ export default function ResultPage() {
 
           <div className="mt-6">
             <SleepSoundPreview
-              durationSeconds={30}
+              audioUrl={guidedSession.audioUrl}
+              durationSeconds={guidedSession.previewSeconds}
               onStarted={() => {
                 trackEvent({
                   eventName: "audio_preview_started",
@@ -167,6 +170,7 @@ export default function ResultPage() {
                   resultId: result.id,
                   comboId: result.comboId,
                 });
+                openLeadModal("completed");
               }}
               onRequestFull={(source) => {
                 openLeadModal(source);
