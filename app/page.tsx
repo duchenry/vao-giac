@@ -1,19 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-
-const STORAGE_KEY = "vao_giac_sleep_check";
+import { saveSleepCheck } from "./lib/sleepStorage";
+import { QuizIcon } from "./components/quiz/QuizIcon";
 
 export default function HomePage() {
   const router = useRouter();
 
   function startSleepCheck() {
-    const payload = {
-      answers: {},
-      updatedAt: new Date().toISOString(),
-    };
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    saveSleepCheck({});
     router.push("/quiz");
   }
 
@@ -23,9 +18,11 @@ export default function HomePage() {
         <header className="flex items-center">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/10 text-sm">
-              ☾
+              <QuizIcon
+                name="late-moon"
+                className="h-[18px] w-[18px]"
+               />
             </div>
-
             <span className="text-base font-semibold tracking-wide">
               Vào Giấc
             </span>
@@ -34,7 +31,7 @@ export default function HomePage() {
 
         <section className="flex flex-1 flex-col justify-center py-12 text-center">
           <div className="mx-auto rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/70">
-            Miễn phí · Khoảng 30 giây
+            Miễn phí · Khoảng 1 phút
           </div>
 
           <h1 className="mx-auto mt-6 max-w-sm text-4xl font-semibold leading-tight tracking-tight">
@@ -83,12 +80,17 @@ export default function HomePage() {
               "Một phiên hướng dẫn bằng giọng đọc phù hợp",
               "Bản nghe thử 30 giây trước khi nhận phiên đầy đủ",
             ].map((item) => (
-              <div key={item} className="flex items-start gap-3">
+              <div
+                key={item}
+                className="flex items-start gap-3"
+              >
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-xs text-violet-200">
                   ✓
                 </span>
 
-                <span className="text-sm leading-5 text-white/62">{item}</span>
+                <span className="text-sm leading-5 text-white/62">
+                  {item}
+                </span>
               </div>
             ))}
           </div>

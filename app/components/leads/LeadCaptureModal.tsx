@@ -1,11 +1,18 @@
 "use client";
 
-import { getAnonymousId, trackEvent } from "@/app/lib/clientEvents";
+import {
+  getAnonymousId,
+  trackEvent,
+} from "@/app/lib/clientEvents";
 import { validateContact } from "@/app/lib/contactValidation";
+import { getGuidedSession } from "@/app/lib/guidedSessions";
 import type { QuizAnswers } from "@/app/lib/quizTypes";
 import type { SleepResult } from "@/app/lib/resultEngine";
-import { useCallback, useEffect, useState } from "react";
-import { getGuidedSession } from "@/app/lib/guidedSessions";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 
 type LeadCaptureModalProps = {
   open: boolean;
@@ -15,9 +22,13 @@ type LeadCaptureModalProps = {
 };
 
 const messengerPageUrl =
-  process.env.NEXT_PUBLIC_MESSENGER_PAGE_URL?.trim() ?? "";
+  process.env.NEXT_PUBLIC_MESSENGER_PAGE_URL?.trim() ??
+  "";
 
-type ModalView = "messenger" | "email" | "email-success";
+type ModalView =
+  | "messenger"
+  | "email"
+  | "email-success";
 
 type LeadApiResponse = {
   ok?: boolean;
@@ -35,16 +46,30 @@ export function LeadCaptureModal({
   answers,
   onClose,
 }: LeadCaptureModalProps) {
-  const [view, setView] = useState<ModalView>("messenger");
-  const [email, setEmail] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [view, setView] =
+    useState<ModalView>("messenger");
 
-const keyword = getGuidedSession(result.sessionId).messengerKeyword;
-const messengerUrl = messengerPageUrl
-    ? `${messengerPageUrl}?text=${encodeURIComponent(keyword)}`
+  const [email, setEmail] =
+    useState("");
+
+  const [emailError, setEmailError] =
+    useState("");
+
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
+
+  const keyword = getGuidedSession(
+    result.sessionId,
+  ).messengerKeyword;
+
+  const messengerUrl = messengerPageUrl
+    ? `${messengerPageUrl}?text=${encodeURIComponent(
+        keyword,
+      )}`
     : "";
-  const hasMessengerPage = messengerUrl.length > 0;
+
+  const hasMessengerPage =
+    messengerUrl.length > 0;
 
   const handleClose = useCallback(() => {
     setView("messenger");
@@ -57,25 +82,40 @@ const messengerUrl = messengerPageUrl
   useEffect(() => {
     if (!open) return;
 
-    const previousOverflow = document.body.style.overflow;
+    const previousOverflow =
+      document.body.style.overflow;
 
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow =
+      "hidden";
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") handleClose();
+    function handleKeyDown(
+      event: KeyboardEvent,
+    ) {
+      if (event.key === "Escape") {
+        handleClose();
+      }
     }
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener(
+      "keydown",
+      handleKeyDown,
+    );
 
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow =
+        previousOverflow;
+
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown,
+      );
     };
   }, [handleClose, open]);
 
   function handleOpenMessenger() {
     void trackEvent({
-      eventName: "messenger_receive_clicked",
+      eventName:
+        "messenger_receive_clicked",
       resultId: result.id,
       comboId: result.comboId,
       metadata: {
@@ -90,7 +130,8 @@ const messengerUrl = messengerPageUrl
     setView("email");
 
     void trackEvent({
-      eventName: "email_receive_option_clicked",
+      eventName:
+        "email_receive_option_clicked",
       resultId: result.id,
       comboId: result.comboId,
       metadata: {
@@ -99,14 +140,23 @@ const messengerUrl = messengerPageUrl
     });
   }
 
-  async function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleEmailSubmit(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
 
     const cleanEmail = email.trim();
-    const validation = validateContact(cleanEmail);
+    const validation =
+      validateContact(cleanEmail);
 
-    if (!validation.valid || validation.type !== "email") {
-      setEmailError("Hãy nhập một địa chỉ email hợp lệ.");
+    if (
+      !validation.valid ||
+      validation.type !== "email"
+    ) {
+      setEmailError(
+        "Hãy nhập một địa chỉ email hợp lệ.",
+      );
+
       return;
     }
 
@@ -114,46 +164,74 @@ const messengerUrl = messengerPageUrl
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/leads", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          anonymousId: getAnonymousId(),
-          contact: cleanEmail,
-          resultId: result.id,
-          comboId: result.comboId,
-          answers,
-        }),
-      });
+      const response = await fetch(
+        "/api/leads",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            anonymousId:
+              getAnonymousId(),
+            contact: cleanEmail,
 
-      const data = (await response.json()) as LeadApiResponse;
+            /**
+             * Giữ resultId tương thích
+             * với API hiện tại trong lúc
+             * chuyển đổi từng file.
+             */
+            resultId:
+              result.sessionId,
+
+            profileId:
+              result.profileId,
+
+            sessionId:
+              result.sessionId,
+
+            comboId:
+              result.comboId,
+
+            answers,
+          }),
+        },
+      );
+
+      const data =
+        (await response.json()) as LeadApiResponse;
 
       if (
         !response.ok ||
         data.ok !== true ||
-        data.brevoContactSync !== "synced"
+        data.brevoContactSync !==
+          "synced"
       ) {
         setEmailError(
           data.error ??
             "Chưa thể tiếp nhận yêu cầu lúc này. Bạn có thể nhận phiên qua Messenger.",
         );
+
         return;
       }
 
       void trackEvent({
-        eventName: "session_email_queued",
+        eventName:
+          "session_email_queued",
         resultId: result.id,
         comboId: result.comboId,
         metadata: {
-          sessionId: result.sessionId,
+          sessionId:
+            result.sessionId,
         },
       });
 
       setView("email-success");
     } catch {
-      setEmailError("Có lỗi kết nối. Hãy thử lại sau.");
+      setEmailError(
+        "Có lỗi kết nối. Hãy thử lại sau.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -165,7 +243,12 @@ const messengerUrl = messengerPageUrl
     <div
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) handleClose();
+        if (
+          event.target ===
+          event.currentTarget
+        ) {
+          handleClose();
+        }
       }}
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/72 px-3 pb-3 backdrop-blur-sm md:items-center md:p-5"
     >
@@ -177,10 +260,16 @@ const messengerUrl = messengerPageUrl
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/25 to-blue-500/25 text-xl">
-            {view === "email-success" ? (
-              <span className="text-sky-300">✓</span>
+            {view ===
+            "email-success" ? (
+              <span className="text-sky-300">
+                ✓
+              </span>
             ) : view === "email" ? (
-              <span aria-hidden="true" className="text-sky-300">
+              <span
+                aria-hidden="true"
+                className="text-sky-300"
+              >
                 ✉
               </span>
             ) : (
@@ -196,6 +285,7 @@ const messengerUrl = messengerPageUrl
                   strokeWidth="1.6"
                   strokeLinejoin="round"
                 />
+
                 <path
                   d="m7.6 14.2 3.1-3.3 2.2 1.7 3.5-3.8-3.1 3.3-2.2-1.7-3.5 3.8Z"
                   fill="currentColor"
@@ -241,7 +331,9 @@ const messengerUrl = messengerPageUrl
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-white/62">
-                Vào Giấc sẽ gửi đúng phiên phù hợp với kết quả của bạn.
+                Vào Giấc sẽ gửi đúng
+                phiên phù hợp với kết quả
+                của bạn.
               </p>
             </div>
 
@@ -264,8 +356,13 @@ const messengerUrl = messengerPageUrl
               </div>
 
               <p className="text-sm leading-6 text-white/60">
-                Messenger mở với mã đã điền sẵn. Bạn chỉ cần bấm
-                <span className="font-medium text-white/88"> Gửi</span>.
+                Messenger mở với mã đã
+                điền sẵn. Bạn chỉ cần bấm
+                <span className="font-medium text-white/88">
+                  {" "}
+                  Gửi
+                </span>
+                .
               </p>
             </div>
 
@@ -274,16 +371,22 @@ const messengerUrl = messengerPageUrl
                 href={messengerUrl}
                 target="_blank"
                 rel="noreferrer"
-                onClick={handleOpenMessenger}
+                onClick={
+                  handleOpenMessenger
+                }
                 className="mt-4 flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-violet-500 to-blue-500 px-5 py-4 text-sm font-semibold text-white shadow-[0_0_36px_rgba(139,92,246,0.35)] transition active:scale-[0.99]"
               >
-                Mở Messenger để nhận phiên
+                Mở Messenger để nhận
+                phiên
               </a>
             ) : (
               <div className="mt-4 rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] p-4">
                 <p className="text-sm leading-6 text-amber-100/75">
-                  Chưa có link Messenger của fanpage. Hãy thêm biến môi trường
-                  NEXT_PUBLIC_MESSENGER_PAGE_URL để bật nút nhận phiên.
+                  Chưa có link Messenger
+                  của fanpage. Hãy thêm
+                  biến môi trường{" "}
+                  NEXT_PUBLIC_MESSENGER_PAGE_URL
+                  để bật nút nhận phiên.
                 </p>
               </div>
             )}
@@ -293,7 +396,10 @@ const messengerUrl = messengerPageUrl
               onClick={showEmailForm}
               className="mt-4 w-full text-center text-sm text-white/60 transition hover:text-white/78"
             >
-              Hoặc <span className="underline underline-offset-4">nhận qua email</span>
+              Hoặc{" "}
+              <span className="underline underline-offset-4">
+                nhận qua email
+              </span>
             </button>
 
             <p className="mt-3 text-center text-[11px] leading-5 text-white/46">
@@ -327,11 +433,18 @@ const messengerUrl = messengerPageUrl
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-white/55">
-                Nhập email để nhận đúng phiên phù hợp với kết quả của bạn.
+                Nhập email để nhận đúng
+                phiên phù hợp với kết quả
+                của bạn.
               </p>
             </div>
 
-            <form onSubmit={handleEmailSubmit} className="mt-5">
+            <form
+              onSubmit={
+                handleEmailSubmit
+              }
+              className="mt-5"
+            >
               <label
                 htmlFor="lead-email"
                 className="text-sm font-medium text-white/75"
@@ -346,12 +459,23 @@ const messengerUrl = messengerPageUrl
                 autoComplete="email"
                 value={email}
                 onChange={(event) => {
-                  setEmail(event.target.value);
-                  if (emailError) setEmailError("");
+                  setEmail(
+                    event.target.value,
+                  );
+
+                  if (emailError) {
+                    setEmailError("");
+                  }
                 }}
                 placeholder="tenban@email.com"
-                aria-invalid={Boolean(emailError)}
-                aria-describedby={emailError ? "lead-email-error" : undefined}
+                aria-invalid={Boolean(
+                  emailError,
+                )}
+                aria-describedby={
+                  emailError
+                    ? "lead-email-error"
+                    : undefined
+                }
                 className={[
                   "mt-3 w-full rounded-2xl border bg-white/[0.06] px-4 py-4 text-base text-white outline-none placeholder:text-white/28",
                   emailError
@@ -374,18 +498,24 @@ const messengerUrl = messengerPageUrl
                 disabled={isSubmitting}
                 className="mt-4 w-full rounded-2xl bg-gradient-to-r from-violet-500 to-blue-500 px-5 py-4 text-sm font-semibold text-white shadow-[0_0_36px_rgba(139,92,246,0.35)] transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
               >
-                {isSubmitting ? "Đang xử lý..." : "Nhận phiên qua email"}
+                {isSubmitting
+                  ? "Đang xử lý..."
+                  : "Nhận phiên qua email"}
               </button>
             </form>
 
             <p className="mt-4 text-center text-[11px] leading-5 text-white/36">
-              Không cần tạo tài khoản. Bạn sẽ nhận phiên nghe và nội dung hỗ trợ
-              liên quan, đồng thời có thể hủy đăng ký bất cứ lúc nào.
+              Không cần tạo tài khoản.
+              Bạn sẽ nhận phiên nghe và
+              nội dung hỗ trợ liên quan,
+              đồng thời có thể hủy đăng
+              ký bất cứ lúc nào.
             </p>
           </>
         )}
 
-        {view === "email-success" && (
+        {view ===
+          "email-success" && (
           <>
             <div className="mt-5 text-center">
               <p className="text-xs font-medium tracking-wide text-sky-300/85">
@@ -396,7 +526,8 @@ const messengerUrl = messengerPageUrl
                 id="messenger-modal-title"
                 className="mt-2 text-2xl font-semibold leading-tight"
               >
-                Phiên nghe đang được gửi tới bạn
+                Phiên nghe đang được gửi
+                tới bạn
               </h2>
 
               <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-white/55">
@@ -413,10 +544,13 @@ const messengerUrl = messengerPageUrl
                 href={messengerUrl}
                 target="_blank"
                 rel="noreferrer"
-                onClick={handleOpenMessenger}
+                onClick={
+                  handleOpenMessenger
+                }
                 className="mt-5 flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-violet-500 to-blue-500 px-5 py-4 text-sm font-semibold text-white shadow-[0_0_36px_rgba(139,92,246,0.35)] transition active:scale-[0.99]"
               >
-                Chưa thấy email? Nhận qua Messenger
+                Chưa thấy email? Nhận qua
+                Messenger
               </a>
             )}
 
