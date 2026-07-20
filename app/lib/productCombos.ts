@@ -15,193 +15,194 @@ export type ProductCombo = {
   products: ProductItem[];
 };
 
-export const productCombos: Record<string, ProductCombo> = {
-  "overthinking-kit": {
-    id: "overthinking-kit",
-    title: "Bộ xả suy nghĩ trước khi ngủ",
-    subtitle: "Dành cho người nằm xuống là đầu bắt đầu chạy.",
+/**
+ * Điền link Shopee affiliate và ảnh thật trước khi launch.
+ * Link trống sẽ được UI hiển thị như một gợi ý chưa mở bán, không điều hướng.
+ */
+export const productCombos: Record<
+  string,
+  ProductCombo
+> = {
+  "light-support-kit": {
+    id: "light-support-kit",
+    title: "Gợi ý giảm ánh sáng khi ngủ",
+    subtitle:
+      "Dành cho không gian còn đèn hoặc ánh sáng lọt vào.",
     description:
-      "Những món này không phải để ép bạn ngủ ngay, mà để giúp đầu óc có chỗ hạ xuống trước khi vào giấc.",
+      "Chỉ cần chọn món phù hợp với nguồn sáng thực tế trong phòng; bạn không nhất thiết phải mua toàn bộ.",
     products: [
       {
-        id: "bedside-notebook",
-        title: "Sổ nhỏ đầu giường",
-        tag: "Xả suy nghĩ",
+        id: "sleep-mask",
+        title: "Bịt mắt ngủ mềm",
+        tag: "Chặn ánh sáng",
         reason:
-          "Dùng để ghi nhanh việc còn dang dở, thay vì giữ nó chạy trong đầu.",
+          "Hữu ích khi bạn không thể làm tối hoàn toàn căn phòng.",
         imageUrl: null,
-        affiliateUrl: "#",
+        affiliateUrl: "",
       },
       {
         id: "warm-night-light",
         title: "Đèn ngủ ánh sáng ấm",
-        tag: "Giảm kích thích",
+        tag: "Ánh sáng dịu",
         reason:
-          "Ánh sáng ấm nhẹ giúp bạn tránh bật đèn mạnh hoặc nhìn điện thoại quá sáng.",
+          "Dùng thay đèn trắng mạnh khi bạn vẫn cần ánh sáng vào buổi tối.",
         imageUrl: null,
-        affiliateUrl: "#",
-      },
-      {
-        id: "sleep-mask",
-        title: "Bịt mắt ngủ mềm",
-        tag: "Tối hơn",
-        reason:
-          "Giảm ánh sáng lọt vào mắt, đặc biệt nếu phòng có đèn hoặc màn hình thiết bị.",
-        imageUrl: "/products/anhaff.jpg",
-        affiliateUrl: "https://vao-giac.vercel.app",
+        affiliateUrl: "",
       },
     ],
   },
 
-  "light-sleeper-kit": {
-    id: "light-sleeper-kit",
-    title: "Bộ giảm kích thích khi ngủ chập chờn",
-    subtitle: "Dành cho người dễ tỉnh vì tiếng động, ánh sáng hoặc môi trường.",
+  "noise-support-kit": {
+    id: "noise-support-kit",
+    title: "Gợi ý giảm tiếng ồn khi ngủ",
+    subtitle:
+      "Dành cho người dễ bị tiếng xe, tiếng nói hoặc âm thanh bất ngờ làm phiền.",
     description:
-      "Mục tiêu là làm môi trường ngủ ổn định hơn, ít yếu tố bất ngờ kéo bạn tỉnh dậy.",
+      "Ưu tiên xử lý đúng nguồn tiếng ồn thay vì mua nhiều món cùng lúc.",
     products: [
       {
         id: "earplugs",
         title: "Nút tai giảm tiếng ồn",
-        tag: "Ít bị tỉnh",
+        tag: "Giảm nhiễu",
         reason:
-          "Hữu ích nếu bạn dễ tỉnh vì tiếng xe, tiếng người nói hoặc âm thanh bất ngờ.",
+          "Phù hợp khi tiếng ồn bên ngoài là yếu tố bạn khó kiểm soát.",
         imageUrl: null,
-        affiliateUrl: "#",
-      },
-      {
-        id: "sleep-mask-light",
-        title: "Bịt mắt ngủ",
-        tag: "Chặn ánh sáng",
-        reason:
-          "Phù hợp nếu bạn hay tỉnh vì ánh sáng phòng, đèn hành lang hoặc màn hình.",
-        imageUrl: null,
-        affiliateUrl: "#",
+        affiliateUrl: "",
       },
       {
         id: "door-gap-seal",
         title: "Miếng chặn khe cửa",
-        tag: "Giảm nhiễu",
+        tag: "Giảm lọt âm",
         reason:
-          "Giúp giảm ánh sáng và tiếng động lọt vào từ bên ngoài phòng.",
-        imageUrl: "/products/anhaff.jpg",
-        affiliateUrl: "https://vao-giac.vercel.app",
+          "Có thể hỗ trợ nếu tiếng động và ánh sáng chủ yếu lọt qua khe cửa.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+    ],
+  },
+
+  "cool-sleep-kit": {
+    id: "cool-sleep-kit",
+    title: "Gợi ý cho phòng ngủ nóng hoặc bí",
+    subtitle:
+      "Dành cho lúc nhiệt độ và cảm giác bí làm bạn khó chịu.",
+    description:
+      "Bắt đầu bằng thông gió và điều chỉnh nhiệt độ; sản phẩm chỉ là phần hỗ trợ thêm.",
+    products: [
+      {
+        id: "quiet-fan",
+        title: "Quạt vận hành êm",
+        tag: "Thông thoáng",
+        reason:
+          "Tạo luồng khí dễ chịu hơn mà hạn chế thêm tiếng động lớn.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+      {
+        id: "breathable-pillowcase",
+        title: "Vỏ gối thoáng khí",
+        tag: "Bớt bí",
+        reason:
+          "Phù hợp nếu vùng đầu và cổ thường nóng khi nằm.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+    ],
+  },
+
+  "comfort-support-kit": {
+    id: "comfort-support-kit",
+    title: "Gợi ý cải thiện cảm giác khi nằm",
+    subtitle:
+      "Dành cho người thấy gối hoặc tư thế nằm chưa thoải mái.",
+    description:
+      "Không có một loại gối phù hợp với tất cả mọi người. Hãy ưu tiên tư thế ngủ và cảm giác thực tế của bạn.",
+    products: [
+      {
+        id: "neck-pillow",
+        title: "Gối kê cổ phù hợp tư thế ngủ",
+        tag: "Điểm tựa",
+        reason:
+          "Có thể hữu ích khi gối hiện tại khiến cổ hoặc vai không thoải mái.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+      {
+        id: "body-pillow",
+        title: "Gối ôm mềm",
+        tag: "Ổn định tư thế",
+        reason:
+          "Tạo thêm điểm tựa nếu bạn khó tìm được tư thế nằm dễ chịu.",
+        imageUrl: null,
+        affiliateUrl: "",
       },
     ],
   },
 
   "screen-reset-kit": {
     id: "screen-reset-kit",
-    title: "Bộ tắt kích thích sau khi dùng điện thoại",
-    subtitle: "Dành cho người càng lướt càng tỉnh.",
+    title: "Gợi ý tạo khoảng cách với điện thoại",
+    subtitle:
+      "Dành cho người thường cầm điện thoại sát giờ ngủ.",
     description:
-      "Bộ này giúp bạn tạo một bước chuyển nhẹ từ màn hình sang trạng thái nghỉ.",
+      "Mục tiêu là giảm lý do phải để điện thoại ngay cạnh giường, không phải cấm bạn sử dụng thiết bị.",
     products: [
       {
         id: "alarm-clock",
         title: "Đồng hồ báo thức riêng",
         tag: "Xa điện thoại",
         reason:
-          "Giúp bạn không cần đặt điện thoại ngay cạnh giường chỉ để báo thức.",
+          "Giúp bạn không cần đặt điện thoại cạnh giường chỉ để báo thức.",
         imageUrl: null,
-        affiliateUrl: "#",
-      },
-      {
-        id: "warm-lamp-screen",
-        title: "Đèn ngủ ánh sáng ấm",
-        tag: "Dịu mắt",
-        reason:
-          "Dùng thay ánh sáng màn hình hoặc đèn trắng mạnh trước khi ngủ.",
-        imageUrl: null,
-        affiliateUrl: "#",
+        affiliateUrl: "",
       },
       {
         id: "phone-stand-away",
         title: "Giá để điện thoại xa giường",
-        tag: "Bớt lướt",
+        tag: "Tạo khoảng cách",
         reason:
-          "Tạo một khoảng cách vật lý nhỏ để giảm thói quen với tay lấy điện thoại.",
-        imageUrl: "/products/anhaff.jpg",
-        affiliateUrl: "https://vao-giac.vercel.app",
-      },
-    ],
-  },
-
-  "body-calm-kit": {
-    id: "body-calm-kit",
-    title: "Bộ dịu cơ thể trước khi ngủ",
-    subtitle: "Dành cho người đầu muốn ngủ nhưng cơ thể vẫn bồn chồn.",
-    description:
-      "Tập trung vào cảm giác vật lý: thoải mái hơn, ít căng hơn, dễ nằm yên hơn.",
-    products: [
-      {
-        id: "body-pillow",
-        title: "Gối ôm mềm",
-        tag: "Dễ thả lỏng",
-        reason:
-          "Có thể giúp cơ thể có điểm tựa, đặc biệt khi bạn khó nằm yên.",
+          "Một thay đổi vật lý nhỏ giúp giảm thói quen với tay lấy điện thoại.",
         imageUrl: null,
-        affiliateUrl: "#",
-      },
-      {
-        id: "neck-pillow",
-        title: "Gối kê cổ",
-        tag: "Đỡ căng",
-        reason:
-          "Phù hợp nếu bạn hay mỏi cổ, vai hoặc nằm không thoải mái.",
-        imageUrl: null,
-        affiliateUrl: "#",
-      },
-      {
-        id: "soft-blanket",
-        title: "Chăn mỏng mềm",
-        tag: "Cảm giác an toàn",
-        reason:
-          "Một lớp chăn nhẹ có thể giúp cơ thể dễ ổn định hơn khi nằm.",
-        imageUrl: "/products/anhaff.jpg",
-        affiliateUrl: "https://vao-giac.vercel.app",
+        affiliateUrl: "",
       },
     ],
   },
 
   "general-kit": {
     id: "general-kit",
-    title: "Bộ gợi ý nhẹ cho tối nay",
-    subtitle: "Dành cho người chưa rõ mình khó ngủ vì điều gì.",
+    title: "Một vài gợi ý đơn giản cho tối nay",
+    subtitle:
+      "Dành cho lúc chưa có một yếu tố môi trường nổi bật.",
     description:
-      "Bắt đầu bằng những món đơn giản, ít rủi ro, dễ thử để tạo môi trường ngủ dễ chịu hơn.",
+      "Hãy bắt đầu bằng thay đổi nhỏ, dễ thử. Bạn không cần mua sản phẩm nếu không thấy có nhu cầu rõ ràng.",
     products: [
       {
-        id: "basic-sleep-mask",
-        title: "Bịt mắt ngủ mềm",
-        tag: "Dễ thử",
-        reason:
-          "Một thay đổi nhỏ nhưng có thể giúp giảm ánh sáng gây nhiễu.",
-        imageUrl: "/products/anhaff.jpg",
-        affiliateUrl: "https://vao-giac.vercel.app",
-      },
-      {
-        id: "basic-notebook",
+        id: "bedside-notebook",
         title: "Sổ nhỏ đầu giường",
         tag: "Ghi ra",
         reason:
-          "Dùng khi bạn không rõ vì sao khó ngủ nhưng đầu vẫn còn nhiều thứ.",
+          "Dùng để ghi nhanh điều còn dang dở thay vì tiếp tục giữ trong đầu.",
         imageUrl: null,
-        affiliateUrl: "#",
+        affiliateUrl: "",
       },
       {
         id: "basic-warm-light",
-        title: "Đèn ngủ ấm",
+        title: "Đèn ngủ ánh sáng ấm",
         tag: "Dịu hơn",
         reason:
-          "Giúp buổi tối bớt gắt hơn so với ánh sáng trắng hoặc màn hình.",
-        imageUrl: "/products/anhaff.jpg",
-        affiliateUrl: "https://vao-giac.vercel.app",
+          "Một lựa chọn nhẹ hơn khi bạn vẫn cần ánh sáng vào buổi tối.",
+        imageUrl: null,
+        affiliateUrl: "",
       },
     ],
   },
 };
 
-export function getProductCombo(comboId: string): ProductCombo {
-  return productCombos[comboId] ?? productCombos["general-kit"];
+export function getProductCombo(
+  comboId: string,
+): ProductCombo {
+  return (
+    productCombos[comboId] ??
+    productCombos["general-kit"]
+  );
 }

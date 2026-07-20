@@ -58,9 +58,12 @@ export function LeadCaptureModal({
   const [isSubmitting, setIsSubmitting] =
     useState(false);
 
-  const keyword = getGuidedSession(
+  const guidedSession = getGuidedSession(
     result.sessionId,
-  ).messengerKeyword;
+  );
+
+  const keyword =
+    guidedSession.messengerKeyword;
 
   const messengerUrl = messengerPageUrl
     ? `${messengerPageUrl}?text=${encodeURIComponent(
@@ -327,13 +330,11 @@ export function LeadCaptureModal({
                 id="messenger-modal-title"
                 className="mt-2 text-2xl font-semibold leading-tight"
               >
-                Nhận phiên nghe đầy đủ
+                Nhận audio đầy đủ và PDF
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-white/62">
-                Vào Giấc sẽ gửi đúng
-                phiên phù hợp với kết quả
-                của bạn.
+                Vào Giấc sẽ gửi phiên nghe phù hợp và một PDF hướng dẫn dùng chung. Với kết quả này, hãy bắt đầu từ {guidedSession.recommendedGuideSection}.
               </p>
             </div>
 
@@ -356,13 +357,11 @@ export function LeadCaptureModal({
               </div>
 
               <p className="text-sm leading-6 text-white/60">
-                Messenger mở với mã đã
-                điền sẵn. Bạn chỉ cần bấm
-                <span className="font-medium text-white/88">
-                  {" "}
-                  Gửi
+                Sau khi Messenger mở, hãy gửi mã
+                <span className="mx-1 font-medium text-white/88">
+                  {keyword}
                 </span>
-                .
+                để nhận đúng bộ tài liệu.
               </p>
             </div>
 
@@ -429,13 +428,11 @@ export function LeadCaptureModal({
                 id="messenger-modal-title"
                 className="mt-3 text-2xl font-semibold leading-tight"
               >
-                Nhận phiên nghe qua email
+                Nhận audio và PDF qua email
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-white/55">
-                Nhập email để nhận đúng
-                phiên phù hợp với kết quả
-                của bạn.
+                Nhập email để nhận audio đầy đủ, PDF hướng dẫn và phần nên đọc trước dành cho kết quả của bạn.
               </p>
             </div>
 
@@ -500,14 +497,14 @@ export function LeadCaptureModal({
               >
                 {isSubmitting
                   ? "Đang xử lý..."
-                  : "Nhận phiên qua email"}
+                  : "Nhận audio và PDF"}
               </button>
             </form>
 
             <p className="mt-4 text-center text-[11px] leading-5 text-white/36">
               Không cần tạo tài khoản.
               Bạn sẽ nhận phiên nghe và
-              nội dung hỗ trợ liên quan,
+              một PDF hướng dẫn dùng chung,
               đồng thời có thể hủy đăng
               ký bất cứ lúc nào.
             </p>
@@ -526,8 +523,7 @@ export function LeadCaptureModal({
                 id="messenger-modal-title"
                 className="mt-2 text-2xl font-semibold leading-tight"
               >
-                Phiên nghe đang được gửi
-                tới bạn
+                Audio và PDF đang được gửi tới bạn
               </h2>
 
               <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-white/55">

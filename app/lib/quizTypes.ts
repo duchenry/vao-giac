@@ -2,7 +2,10 @@ export type QuizQuestionType = "single" | "multi";
 
 export type QuizAccent = "violet" | "sky";
 
-export type QuizOptionLayout = "stack" | "compact-grid" | "segmented";
+export type QuizOptionLayout =
+  | "stack"
+  | "compact-grid"
+  | "segmented";
 
 export type QuizIconName =
   | "moon-clock"
@@ -29,28 +32,26 @@ export type QuizIconName =
   | "shuffle"
   | "question";
 
+/**
+ * Ba kết quả nội bộ tương ứng trực tiếp với ba phiên nghe.
+ * Giữ các ID cũ để dữ liệu lead và event hiện tại không bị gãy.
+ */
 export type SleepProfileId =
   | "mind_active"
   | "body_tension"
-  | "fragmented_sleep"
-  | "early_return"
-  | "circadian"
-  | "insufficient"
-  | "nonrestorative";
+  | "early_return";
 
+/**
+ * Nhãn phụ chỉ dùng để chọn nội dung hỗ trợ/combo.
+ * Chúng không cạnh tranh với kết quả audio chính.
+ */
 export type SecondaryTag =
-  | "rumination"
-  | "worry_stress"
-  | "sleep_anxiety"
-  | "physical_tension"
-  | "phone_delay"
-  | "environment"
+  | "environment_light"
+  | "environment_noise"
+  | "environment_temperature"
   | "physical_discomfort"
-  | "dream_related"
-  | "work_study"
-  | "caregiving"
-  | "shift_work"
-  | "social_jetlag";
+  | "phone_delay"
+  | "no_clear_support_need";
 
 export type SafetyFlag =
   | "breathing_screen"
@@ -58,33 +59,18 @@ export type SafetyFlag =
   | "hypersomnolence_screen"
   | "safety_driving"
   | "parasomnia_screen"
-  | "cataplexy_screen"
-  | "persistent_impact"
   | "low_sleep_high_energy";
 
 export type SleepSeverityLabel =
-  | "occasional"
-  | "frequent"
-  | "persistent_high_impact";
-
-/**
- * Mỗi lựa chọn có thể đóng góp nhiều loại tín hiệu độc lập.
- * `profileEvidence` là mức độ bằng chứng, không phải điểm chẩn đoán.
- */
-export type QuizEffects = {
-  profileEvidence?: Partial<Record<SleepProfileId, number>>;
-  secondaryTags?: SecondaryTag[];
-  safetyFlags?: SafetyFlag[];
-  severity?: SleepSeverityLabel;
-  reinforceLeadingProfile?: number;
-};
+  | "low_impact"
+  | "noticeable_impact"
+  | "safety_attention";
 
 export type QuizOption = {
   value: string;
   label: string;
   icon?: QuizIconName;
   description?: string;
-  effects?: QuizEffects;
 };
 
 export type QuizCondition = {
@@ -126,51 +112,19 @@ export type QuizStep = {
 
 export type QuizAnswer = string | string[];
 
-export type QuizAnswers = Record<string, QuizAnswer>;
-
-export type QuizRulePredicate =
-  | {
-      answerId: string;
-      operator: "equals" | "notEquals" | "includes" | "excludes";
-      value: string;
-    }
-  | {
-      answerId: string;
-      operator: "oneOf" | "notOneOf";
-      values: string[];
-    }
-  | {
-      answerId: string;
-      operator: "answered" | "unanswered";
-    };
-
-/**
- * `all` phải cùng đúng; nếu có `any`, ít nhất một điều kiện trong `any` phải đúng.
- */
-export type QuizRuleCondition = {
-  all?: QuizRulePredicate[];
-  any?: QuizRulePredicate[];
-};
-
-export type QuizDerivedRule = {
-  id: string;
-  when: QuizRuleCondition;
-  effects: QuizEffects;
-};
+export type QuizAnswers = Record<
+  string,
+  QuizAnswer
+>;
 
 export type QuizClassification = {
   primaryProfile: SleepProfileId;
-  secondaryProfile?: SleepProfileId;
   secondaryTags: SecondaryTag[];
   safetyFlags: SafetyFlag[];
   severityLabel: SleepSeverityLabel;
 };
 
 export type SleepCheckData = {
-  /**
-   * Tạm để optional trong lúc chuyển đổi từng file,
-   * không làm hỏng dữ liệu cũ.
-   */
   schemaVersion?: number;
   answers: QuizAnswers;
   updatedAt: string;

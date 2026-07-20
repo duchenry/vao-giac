@@ -1,6 +1,11 @@
-export type GuidedSessionId = "session-1" | "session-2" | "session-3";
+export type GuidedSessionId =
+  | "session-1"
+  | "session-2"
+  | "session-3";
 
-export type GuidedSessionAudioFormat = "mp3" | "wav";
+export type GuidedSessionAudioFormat =
+  | "mp3"
+  | "wav";
 
 export type GuidedSession = {
   id: GuidedSessionId;
@@ -10,63 +15,71 @@ export type GuidedSession = {
   audioFormat: GuidedSessionAudioFormat;
   previewSeconds: number;
   messengerKeyword: string;
+  guideUrl: string;
+  recommendedGuideSection: string;
 };
 
 export const GUIDED_SESSION_PREVIEW_SECONDS = 30;
 
-export const guidedSessions: Record<GuidedSessionId, GuidedSession> = {
+/**
+ * Cả ba phiên dùng chung một PDF. Mỗi phiên chỉ khác phần được gợi ý đọc trước.
+ * Đặt file PDF thật tại public/guides/huong-dan-truoc-khi-ngu.pdf.
+ */
+export const SHARED_SLEEP_GUIDE_URL =
+  "/guides/huong-dan-truoc-khi-ngu.pdf";
+
+export const guidedSessions: Record<
+  GuidedSessionId,
+  GuidedSession
+> = {
   "session-1": {
     id: "session-1",
-
-    // TODO: Điền tên phiên thứ nhất.
-    title: "",
-
-    // TODO: Điền mô tả ngắn cho phiên thứ nhất.
-    description: "",
-
-    // TODO: Đặt file trong public/audio rồi điền đường dẫn, ví dụ:
-    // "/audio/session-1.mp3" hoặc "/audio/session-1.wav".
-    audioUrl: "/audio/test1.mp3",
+    title: "Để đầu óc chậm lại",
+    description:
+      "Lời dẫn nhẹ giúp bạn rời khỏi dòng suy nghĩ và chuyển dần sang trạng thái nghỉ.",
+    audioUrl: "/audio/session-1.mp3",
     audioFormat: "mp3",
-    previewSeconds: GUIDED_SESSION_PREVIEW_SECONDS,
+    previewSeconds:
+      GUIDED_SESSION_PREVIEW_SECONDS,
     messengerKeyword: "VAOGIAC1",
+    guideUrl: SHARED_SLEEP_GUIDE_URL,
+    recommendedGuideSection:
+      "Phần A — Khi đầu óc vẫn còn nhiều suy nghĩ",
   },
 
   "session-2": {
     id: "session-2",
-
-    // TODO: Điền tên phiên thứ hai.
-    title: "",
-
-    // TODO: Điền mô tả ngắn cho phiên thứ hai.
-    description: "",
-
-    // TODO: Đặt file trong public/audio rồi điền đường dẫn, ví dụ:
-    // "/audio/session-2.mp3" hoặc "/audio/session-2.wav".
-    audioUrl: "/audio/test1.mp3",
+    title: "Để cơ thể thả lỏng",
+    description:
+      "Lời dẫn đưa sự chú ý về cơ thể và giúp từng vùng căng dịu xuống từ từ.",
+    audioUrl: "/audio/session-1.mp3",
     audioFormat: "mp3",
-    previewSeconds: GUIDED_SESSION_PREVIEW_SECONDS,
+    previewSeconds:
+      GUIDED_SESSION_PREVIEW_SECONDS,
     messengerKeyword: "VAOGIAC2",
+    guideUrl: SHARED_SLEEP_GUIDE_URL,
+    recommendedGuideSection:
+      "Phần B — Khi cơ thể vẫn còn căng",
   },
 
   "session-3": {
     id: "session-3",
-
-    // TODO: Điền tên phiên thứ ba.
-    title: "",
-
-    // TODO: Điền mô tả ngắn cho phiên thứ ba.
-    description: "",
-
-    // TODO: Đặt file trong public/audio rồi điền đường dẫn, ví dụ:
-    // "/audio/session-3.mp3" hoặc "/audio/session-3.wav".
-    audioUrl: "/audio/test1.mp3",
+    title: "Để bình tĩnh và ngủ lại",
+    description:
+      "Lời dẫn đủ nhẹ để bạn quay về trạng thái nghỉ sau khi tỉnh giấc.",
+    audioUrl: "/audio/session-1.mp3",
     audioFormat: "mp3",
-    previewSeconds: GUIDED_SESSION_PREVIEW_SECONDS,
+    previewSeconds:
+      GUIDED_SESSION_PREVIEW_SECONDS,
     messengerKeyword: "VAOGIAC3",
+    guideUrl: SHARED_SLEEP_GUIDE_URL,
+    recommendedGuideSection:
+      "Phần C — Khi tỉnh giấc và khó ngủ lại",
   },
 };
 
-export function getGuidedSession(sessionId: GuidedSessionId): GuidedSession {
+export function getGuidedSession(
+  sessionId: GuidedSessionId,
+): GuidedSession {
   return guidedSessions[sessionId];
 }

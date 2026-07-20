@@ -1,31 +1,24 @@
 import type { GuidedSessionId } from "./guidedSessions";
-import {
-  isQuizQuestionVisible,
-  pruneHiddenQuizAnswers,
-  quizDerivedRules,
-  quizProfilePriority,
-  quizQuestions,
-} from "./quizSteps";
+import { pruneHiddenQuizAnswers } from "./quizSteps";
 import {
   getSleepProfile,
   safetyFlagPriority,
 } from "./sleepProfiles";
 import type {
   QuizAnswers,
-  QuizEffects,
-  QuizRulePredicate,
   SafetyFlag,
   SecondaryTag,
   SleepProfileId,
   SleepSeverityLabel,
 } from "./quizTypes";
 
-export type SleepResultConfidence = "standard" | "low";
+export type SleepResultConfidence =
+  | "confirmed"
+  | "goal_based";
 
 export type SleepResult = {
   id: SleepProfileId;
   profileId: SleepProfileId;
-  secondaryProfileId?: SleepProfileId;
   secondaryTags: SecondaryTag[];
   safetyFlags: SafetyFlag[];
   severityLabel: SleepSeverityLabel;
@@ -34,54 +27,26 @@ export type SleepResult = {
   title: string;
   subtitle: string;
   description: string;
+  reason: string;
   guidance: string;
 
   sessionId: GuidedSessionId;
   comboId: string;
 };
 
-type ProfileEvidence = Record<SleepProfileId, number>;
+const profileIds: SleepProfileId[] = [
+  "mind_active",
+  "body_tension",
+  "early_return",
+];
 
-type EngineState = {
-  profileEvidence: ProfileEvidence;
-  secondaryTags: Set<SecondaryTag>;
-  safetyFlags: Set<SafetyFlag>;
-  severityLabel: SleepSeverityLabel;
-  leadingProfileReinforcement: number;
-};
-
-type RankedProfile = {
-  profileId: SleepProfileId;
-  evidence: number;
-  priority: number;
-};
-
-const severityPriority: Record<SleepSeverityLabel, number> = {
-  occasional: 0,
-  frequent: 1,
-  persistent_high_impact: 2,
-};
-
-function createEmptyProfileEvidence(): ProfileEvidence {
-  return {
-    mind_active: 0,
-    body_tension: 0,
-    fragmented_sleep: 0,
-    early_return: 0,
-    circadian: 0,
-    insufficient: 0,
-    nonrestorative: 0,
-  };
-}
-
-function createEngineState(): EngineState {
-  return {
-    profileEvidence: createEmptyProfileEvidence(),
-    secondaryTags: new Set<SecondaryTag>(),
-    safetyFlags: new Set<SafetyFlag>(),
-    severityLabel: "occasional",
-    leadingProfileReinforcement: 0,
-  };
+function isSleepProfileId(
+  value: unknown,
+): value is SleepProfileId {
+  return (
+    typeof value === "string" &&
+    profileIds.includes(value as SleepProfileId)
+  );
 }
 
 function getAnswerValues(
@@ -105,282 +70,160 @@ function getAnswerValues(
   return [];
 }
 
-function getRankedProfiles(
-  profileEvidence: ProfileEvidence,
-): RankedProfile[] {
-  return quizProfilePriority
-    .map((profileId, priority) => ({
-      profileId,
-      evidence: profileEvidence[profileId],
-      priority,
-    }))
-    .sort(
-      (firstProfile, secondProfile) =>
-        secondProfile.evidence -
-          firstProfile.evidence ||
-        firstProfile.priority -
-          secondProfile.priority,
-    );
-}
-
-function applySeverity(
-  currentSeverity: SleepSeverityLabel,
-  nextSeverity: SleepSeverityLabel,
-): SleepSeverityLabel {
-  return severityPriority[nextSeverity] >
-    severityPriority[currentSeverity]
-    ? nextSeverity
-    : currentSeverity;
-}
-
-function applyEffects(
-  state: EngineState,
-  effects?: QuizEffects,
-) {
-  if (!effects) return;
-
-  if (effects.profileEvidence) {
-    quizProfilePriority.forEach((profileId) => {
-      const evidence =
-        effects.profileEvidence?.[profileId];
-
-      if (
-        typeof evidence !== "number" ||
-        !Number.isFinite(evidence)
-      ) {
-        return;
-      }
-
-      state.profileEvidence[profileId] += Math.max(
-        0,
-        evidence,
-      );
-    });
-  }
-
-  effects.secondaryTags?.forEach((tag) => {
-    state.secondaryTags.add(tag);
-  });
-
-  effects.safetyFlags?.forEach((flag) => {
-    state.safetyFlags.add(flag);
-  });
-
-  if (effects.severity) {
-    state.severityLabel = applySeverity(
-      state.severityLabel,
-      effects.severity,
-    );
-  }
-
-  if (
-    typeof effects.reinforceLeadingProfile ===
-      "number" &&
-    Number.isFinite(
-      effects.reinforceLeadingProfile,
-    )
-  ) {
-    state.leadingProfileReinforcement += Math.max(
-      0,
-      effects.reinforceLeadingProfile,
-    );
-  }
-}
-
-function matchesRulePredicate(
-  predicate: QuizRulePredicate,
+function resolveProfileId(
   answers: QuizAnswers,
-): boolean {
-  const answerValues = getAnswerValues(
-    answers[predicate.answerId],
-  );
+): SleepProfileId {
+  const selectedGoal = answers.audio_goal;
 
-  switch (predicate.operator) {
-    case "equals":
-    case "includes":
-      return answerValues.includes(predicate.value);
-
-    case "notEquals":
-    case "excludes":
-      return !answerValues.includes(predicate.value);
-
-    case "oneOf":
-      return predicate.values.some((value) =>
-        answerValues.includes(value),
-      );
-
-    case "notOneOf":
-      return predicate.values.every(
-        (value) => !answerValues.includes(value),
-      );
-
-    case "answered":
-      return answerValues.length > 0;
-
-    case "unanswered":
-      return answerValues.length === 0;
+  if (isSleepProfileId(selectedGoal)) {
+    return selectedGoal;
   }
-}
-
-function matchesRuleCondition(
-  condition: {
-    all?: QuizRulePredicate[];
-    any?: QuizRulePredicate[];
-  },
-  answers: QuizAnswers,
-): boolean {
-  const allPredicates = condition.all ?? [];
-  const anyPredicates = condition.any ?? [];
-
-  const hasAtLeastOnePredicate =
-    allPredicates.length > 0 ||
-    anyPredicates.length > 0;
-
-  if (!hasAtLeastOnePredicate) return false;
-
-  const allMatched = allPredicates.every(
-    (predicate) =>
-      matchesRulePredicate(predicate, answers),
-  );
-
-  const anyMatched =
-    anyPredicates.length === 0 ||
-    anyPredicates.some((predicate) =>
-      matchesRulePredicate(predicate, answers),
-    );
-
-  return allMatched && anyMatched;
-}
-
-function applySelectedOptionEffects(
-  state: EngineState,
-  answers: QuizAnswers,
-) {
-  quizQuestions.forEach((question) => {
-    if (!isQuizQuestionVisible(question, answers)) {
-      return;
-    }
-
-    const selectedValues = new Set(
-      getAnswerValues(answers[question.id]),
-    );
-
-    question.options.forEach((option) => {
-      if (!selectedValues.has(option.value)) {
-        return;
-      }
-
-      applyEffects(state, option.effects);
-    });
-  });
-}
-
-function applyDerivedRuleEffects(
-  state: EngineState,
-  answers: QuizAnswers,
-) {
-  quizDerivedRules.forEach((rule) => {
-    if (!matchesRuleCondition(rule.when, answers)) {
-      return;
-    }
-
-    applyEffects(state, rule.effects);
-  });
-}
-
-function reinforceLeadingProfile(
-  state: EngineState,
-) {
-  if (
-    state.leadingProfileReinforcement <= 0
-  ) {
-    return;
-  }
-
-  const leadingProfile = getRankedProfiles(
-    state.profileEvidence,
-  )[0];
 
   /**
-   * Không củng cố profile mặc định
-   * nếu chưa có bằng chứng thật sự.
+   * ResultPage chỉ gọi engine sau khi đã kiểm tra quiz hoàn tất.
+   * Fallback này bảo vệ các lời gọi cũ hoặc dữ liệu bị sửa thủ công.
    */
-  if (
-    !leadingProfile ||
-    leadingProfile.evidence <= 0
-  ) {
-    return;
-  }
-
-  state.profileEvidence[
-    leadingProfile.profileId
-  ] += state.leadingProfileReinforcement;
+  return "mind_active";
 }
 
-function resolveSessionId(
-  profileId: SleepProfileId,
-  tags: Set<SecondaryTag>,
-): GuidedSessionId {
-  if (profileId === "circadian") {
-    return tags.has("physical_tension")
-      ? "session-2"
-      : "session-1";
+function resolveSecondaryTags(
+  supportNeed: string | string[] | undefined,
+): SecondaryTag[] {
+  switch (supportNeed) {
+    case "light":
+      return ["environment_light"];
+    case "noise":
+      return ["environment_noise"];
+    case "temperature":
+      return ["environment_temperature"];
+    case "discomfort":
+      return ["physical_discomfort"];
+    case "phone":
+      return ["phone_delay"];
+    default:
+      return ["no_clear_support_need"];
   }
-
-  if (profileId === "nonrestorative") {
-    if (tags.has("environment")) {
-      return "session-3";
-    }
-
-    if (
-      tags.has("rumination") ||
-      tags.has("worry_stress") ||
-      tags.has("sleep_anxiety")
-    ) {
-      return "session-1";
-    }
-  }
-
-  return getSleepProfile(
-    profileId,
-  ).defaultSessionId;
 }
 
 function resolveComboId(
-  profileId: SleepProfileId,
-  tags: Set<SecondaryTag>,
+  supportNeed: string | string[] | undefined,
 ): string {
-  if (tags.has("phone_delay")) {
-    return "screen-reset-kit";
+  switch (supportNeed) {
+    case "light":
+      return "light-support-kit";
+    case "noise":
+      return "noise-support-kit";
+    case "temperature":
+      return "cool-sleep-kit";
+    case "discomfort":
+      return "comfort-support-kit";
+    case "phone":
+      return "screen-reset-kit";
+    default:
+      return "general-kit";
+  }
+}
+
+function resolveSeverity(
+  daytimeImpact: string | string[] | undefined,
+): SleepSeverityLabel {
+  if (
+    daytimeImpact === "unintentional_sleep" ||
+    daytimeImpact === "unsafe_sleepiness"
+  ) {
+    return "safety_attention";
   }
 
-  if (tags.has("environment")) {
-    return "light-sleeper-kit";
+  if (daytimeImpact === "clear_impact") {
+    return "noticeable_impact";
   }
 
-  if (tags.has("physical_tension")) {
-    return "body-calm-kit";
+  return "low_impact";
+}
+
+function resolveSafetyFlags(
+  answers: QuizAnswers,
+): SafetyFlag[] {
+  const flags = new Set<SafetyFlag>();
+
+  if (
+    answers.daytime_impact ===
+    "unintentional_sleep"
+  ) {
+    flags.add("hypersomnolence_screen");
   }
 
   if (
-    tags.has("rumination") ||
-    tags.has("worry_stress") ||
-    tags.has("sleep_anxiety")
+    answers.daytime_impact ===
+    "unsafe_sleepiness"
   ) {
-    return "overthinking-kit";
+    flags.add("safety_driving");
+    flags.add("hypersomnolence_screen");
   }
 
-  return getSleepProfile(
-    profileId,
-  ).defaultComboId;
-}
+  const selectedSafetyOptions = new Set(
+    getAnswerValues(answers.safety_screen),
+  );
 
-function orderSafetyFlags(
-  flags: Set<SafetyFlag>,
-): SafetyFlag[] {
+  if (
+    selectedSafetyOptions.has("loud_snoring") ||
+    selectedSafetyOptions.has("breathing_pause")
+  ) {
+    flags.add("breathing_screen");
+  }
+
+  if (selectedSafetyOptions.has("leg_urge")) {
+    flags.add("movement_screen");
+  }
+
+  if (
+    selectedSafetyOptions.has("parasomnia_risk")
+  ) {
+    flags.add("parasomnia_screen");
+  }
+
+  if (
+    selectedSafetyOptions.has(
+      "low_sleep_high_energy",
+    )
+  ) {
+    flags.add("low_sleep_high_energy");
+  }
+
   return safetyFlagPriority.filter((flag) =>
     flags.has(flag),
   );
+}
+
+function resolveReason(
+  profileId: SleepProfileId,
+  experienceMatch: string | string[] | undefined,
+): {
+  confidence: SleepResultConfidence;
+  reason: string;
+} {
+  const profile = getSleepProfile(profileId);
+
+  if (experienceMatch === profileId) {
+    return {
+      confidence: "confirmed",
+      reason: profile.confirmedReason,
+    };
+  }
+
+  if (experienceMatch === "mixed") {
+    return {
+      confidence: "goal_based",
+      reason:
+        `Tình trạng của bạn có phần lẫn lộn. Vì tối nay bạn muốn ${profile.goalPhrase}, đây là phiên phù hợp để bắt đầu.`,
+    };
+  }
+
+  return {
+    confidence: "goal_based",
+    reason:
+      `Bạn đang gặp nhiều hơn một trạng thái. Vào Giấc ưu tiên điều bạn muốn cải thiện tối nay: ${profile.goalPhrase}.`,
+  };
 }
 
 export function getSleepResult(
@@ -389,81 +232,40 @@ export function getSleepResult(
   const normalizedAnswers =
     pruneHiddenQuizAnswers(answers);
 
-  const state = createEngineState();
-
-  applySelectedOptionEffects(
-    state,
+  const profileId = resolveProfileId(
     normalizedAnswers,
   );
 
-  applyDerivedRuleEffects(
-    state,
-    normalizedAnswers,
-  );
-
-  reinforceLeadingProfile(state);
-
-  const rankedProfiles = getRankedProfiles(
-    state.profileEvidence,
-  );
-
-  const primaryResult = rankedProfiles[0];
-  const secondResult = rankedProfiles[1];
-
-  const profileId = primaryResult.profileId;
   const profile = getSleepProfile(profileId);
 
-  const confidence: SleepResultConfidence =
-    primaryResult.evidence >= 4
-      ? "standard"
-      : "low";
-
-  const secondaryProfileId =
-    secondResult.evidence > 0 &&
-    primaryResult.evidence -
-      secondResult.evidence <=
-      2
-      ? secondResult.profileId
-      : undefined;
+  const { confidence, reason } = resolveReason(
+    profileId,
+    normalizedAnswers.experience_match,
+  );
 
   return {
     id: profileId,
     profileId,
-    secondaryProfileId,
-    secondaryTags: Array.from(
-      state.secondaryTags,
+    secondaryTags: resolveSecondaryTags(
+      normalizedAnswers.support_need,
     ),
-    safetyFlags: orderSafetyFlags(
-      state.safetyFlags,
+    safetyFlags: resolveSafetyFlags(
+      normalizedAnswers,
     ),
-    severityLabel: state.severityLabel,
+    severityLabel: resolveSeverity(
+      normalizedAnswers.daytime_impact,
+    ),
     confidence,
 
-    title:
-      confidence === "low"
-        ? "Giấc ngủ đang bị ảnh hưởng bởi nhiều yếu tố"
-        : profile.title,
-
-    subtitle:
-      confidence === "low"
-        ? "Chưa có một dấu hiệu đủ nổi bật để kết luận mạnh."
-        : profile.summary,
-
-    description:
-      confidence === "low"
-        ? "Câu trả lời của bạn chưa nghiêng rõ về một kiểu giấc ngủ cụ thể. Phiên được gợi ý bên dưới chỉ là một điểm bắt đầu nhẹ nhàng cho tối nay."
-        : profile.description,
-
+    title: profile.title,
+    subtitle: profile.summary,
+    description: profile.description,
+    reason,
     guidance: profile.guidance,
 
-    sessionId: resolveSessionId(
-      profileId,
-      state.secondaryTags,
-    ),
-
+    sessionId: profile.defaultSessionId,
     comboId: resolveComboId(
-      profileId,
-      state.secondaryTags,
+      normalizedAnswers.support_need,
     ),
   };
 }

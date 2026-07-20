@@ -32,20 +32,31 @@ export function ProductComboSection({
       </p>
 
       <div className="mt-5 space-y-3">
-        {combo.products.map((product) => (
+        {combo.products.map((product) => {
+          const hasAffiliateUrl =
+            product.affiliateUrl.trim().length > 0 &&
+            product.affiliateUrl !== "#";
+
+          return (
           <a
             key={product.id}
-            href={product.affiliateUrl}
+            href={
+              hasAffiliateUrl
+                ? product.affiliateUrl
+                : undefined
+            }
             aria-label={`Xem gợi ý: ${product.title}`}
-            target={product.affiliateUrl === "#" ? undefined : "_blank"}
+            aria-disabled={!hasAffiliateUrl}
+            target={hasAffiliateUrl ? "_blank" : undefined}
             rel={
-              product.affiliateUrl === "#"
-                ? undefined
-                : "noopener noreferrer sponsored"
+              hasAffiliateUrl
+                ? "noopener noreferrer sponsored"
+                : undefined
             }
             onClick={(event) => {
-              if (product.affiliateUrl === "#") {
+              if (!hasAffiliateUrl) {
                 event.preventDefault();
+                return;
               }
 
               trackEvent({
@@ -94,15 +105,18 @@ export function ProductComboSection({
               </p>
 
               <span className="mt-2 block text-xs text-violet-200/75">
-                Xem gợi ý →
+                {hasAffiliateUrl
+                  ? "Xem sản phẩm →"
+                  : "Link đang được cập nhật"}
               </span>
             </div>
           </a>
-        ))}
+          );
+        })}
       </div>
 
       <p className="mt-4 text-center text-[11px] leading-5 text-white/32">
-        Đây là gợi ý theo kết quả kiểm tra giấc ngủ, không phải lời khuyên y tế.
+        Một số liên kết là liên kết tiếp thị liên kết. Vào Giấc có thể nhận hoa hồng nếu bạn mua, giá của bạn không thay đổi. Đây không phải lời khuyên y tế.
       </p>
     </section>
   );

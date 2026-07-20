@@ -322,7 +322,7 @@ export default function ResultPage() {
 
           <div className="mt-5 text-center">
             <p className="text-xs font-medium tracking-wide text-violet-200/80">
-              DẤU HIỆU NỔI BẬT CỦA BẠN
+              PHIÊN PHÙ HỢP VỚI MỤC TIÊU TỐI NAY
             </p>
 
             <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight tracking-[-0.025em]">
@@ -345,19 +345,28 @@ export default function ResultPage() {
               </span>
 
               <div>
-                <p className="text-sm font-medium text-white/86">
-                  Mức độ hiện tại
+              <p className="text-sm font-medium text-white/86">
+                  Vì sao phiên này được chọn?
                 </p>
 
                 <p className="mt-1.5 text-sm leading-6 text-white/55">
-                  {
-                    severityDescriptions[
-                      result
-                        .severityLabel
-                    ]
-                  }
+                  {result.reason}
                 </p>
               </div>
+            </div>
+
+            <div className="mt-4 border-t border-white/8 pt-4">
+              <p className="text-sm font-medium text-white/86">
+                Mức ảnh hưởng hiện tại
+              </p>
+
+              <p className="mt-1.5 text-sm leading-6 text-white/55">
+                {
+                  severityDescriptions[
+                    result.severityLabel
+                  ]
+                }
+              </p>
             </div>
 
             <div className="mt-4 border-t border-white/8 pt-4">

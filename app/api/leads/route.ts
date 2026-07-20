@@ -175,6 +175,8 @@ async function syncBrevoContact({
    * - VAOGIAC_SESSION dạng text.
    * - VAOGIAC_TITLE dạng text.
    * - VAOGIAC_AUDIO_URL dạng text.
+   * - VAOGIAC_PDF_URL dạng text.
+   * - VAOGIAC_PDF_SECTION dạng text.
    */
   if (!brevoApiKey || !brevoListId) {
     return "not-configured";
@@ -190,6 +192,11 @@ async function syncBrevoContact({
 
   const audioUrl = getAbsoluteUrl(
     session.audioUrl,
+    requestUrl,
+  );
+
+  const guideUrl = getAbsoluteUrl(
+    session.guideUrl,
     requestUrl,
   );
 
@@ -215,6 +222,10 @@ async function syncBrevoContact({
               sessionTitle,
             VAOGIAC_AUDIO_URL:
               audioUrl,
+            VAOGIAC_PDF_URL:
+              guideUrl,
+            VAOGIAC_PDF_SECTION:
+              session.recommendedGuideSection,
           },
         }),
       },

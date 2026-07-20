@@ -13,11 +13,12 @@ export type SleepProfile = {
   title: string;
   summary: string;
   description: string;
+  confirmedReason: string;
+  goalPhrase: string;
   guidance: string;
   icon: QuizIconName;
   accent: QuizAccent;
   defaultSessionId: GuidedSessionId;
-  defaultComboId: string;
 };
 
 export type SafetyNotice = {
@@ -26,113 +27,66 @@ export type SafetyNotice = {
   urgent?: boolean;
 };
 
+/**
+ * Ba kết quả tương ứng trực tiếp với ba phiên nghe.
+ * Nội dung mô tả mục tiêu hỗ trợ, không chẩn đoán nguyên nhân y khoa.
+ */
 export const sleepProfiles: Record<
   SleepProfileId,
   SleepProfile
 > = {
   mind_active: {
     id: "mind_active",
-    title: "Đầu óc chưa nghỉ",
+    title: "Để đầu óc chậm lại",
     summary:
-      "Bạn đã nằm xuống nhưng dòng suy nghĩ vẫn chưa chậm lại.",
+      "Phiên nghe dành cho lúc bạn đã nằm xuống nhưng suy nghĩ vẫn tiếp tục.",
     description:
-      "Câu trả lời cho thấy phần khó nhất của bạn nằm ở lúc chuyển từ suy nghĩ sang nghỉ ngơi. Đầu óc có thể vẫn đang nhớ việc, lập kế hoạch hoặc lo rằng mình sẽ không ngủ được.",
+      "Bạn có thể vẫn đang nhớ việc, lên kế hoạch hoặc nghĩ lại những điều đã xảy ra. Phiên này tạo một điểm chuyển nhẹ từ suy nghĩ sang nghỉ ngơi.",
+    confirmedReason:
+      "Bạn vừa muốn đầu óc chậm lại, vừa cho biết mình thường lo, suy nghĩ hoặc lên kế hoạch khi nằm xuống.",
+    goalPhrase:
+      "giúp dòng suy nghĩ chậm lại",
     guidance:
-      "Tối nay, mục tiêu không phải ép bản thân ngủ ngay mà là giúp đầu óc có một điểm dừng nhẹ nhàng.",
+      "Đừng cố ép mình phải ngủ ngay. Hãy nghe với âm lượng vừa đủ và để sự chú ý đi theo lời dẫn.",
     icon: "brain",
     accent: "violet",
     defaultSessionId: "session-1",
-    defaultComboId: "overthinking-kit",
   },
 
   body_tension: {
     id: "body_tension",
-    title: "Cơ thể còn căng",
+    title: "Để cơ thể thả lỏng",
     summary:
-      "Đầu muốn nghỉ nhưng cơ thể vẫn chưa thật sự thả lỏng.",
+      "Phiên nghe dành cho lúc bạn muốn nghỉ nhưng cơ thể vẫn còn căng.",
     description:
-      "Câu trả lời cho thấy cảm giác căng, bồn chồn hoặc khó nằm yên đang nổi bật hơn dòng suy nghĩ. Đây là trạng thái cơ thể chưa chuyển hẳn sang chế độ nghỉ.",
+      "Vai, hàm hoặc toàn thân có thể vẫn giữ căng thẳng sau một ngày dài. Phiên này đưa sự chú ý trở lại cơ thể và giúp từng vùng dịu xuống từ từ.",
+    confirmedReason:
+      "Bạn vừa muốn cơ thể thả lỏng, vừa nhận thấy vai, hàm hoặc toàn thân vẫn căng khi nằm nghỉ.",
+    goalPhrase:
+      "giúp cơ thể bớt căng và dễ thả lỏng hơn",
     guidance:
-      "Phiên phù hợp nên đưa sự chú ý trở lại cơ thể và giúp từng vùng căng được dịu xuống từ từ.",
+      "Nằm ở tư thế thoải mái, không cần điều khiển hơi thở quá mức và chỉ làm theo phần nào khiến bạn dễ chịu.",
     icon: "body",
     accent: "violet",
     defaultSessionId: "session-2",
-    defaultComboId: "body-calm-kit",
-  },
-
-  fragmented_sleep: {
-    id: "fragmented_sleep",
-    title: "Ngủ chập chờn",
-    summary:
-      "Bạn ngủ được nhưng giấc ngủ dễ bị ngắt quãng.",
-    description:
-      "Dấu hiệu nổi bật là bạn hay tỉnh nhiều lần hoặc cảm thấy giấc ngủ không liền mạch. Tiếng động, ánh sáng, nhiệt độ hoặc những thay đổi nhỏ quanh mình cũng có thể làm bạn tỉnh.",
-    guidance:
-      "Tối nay, phiên nghe sẽ ưu tiên sự ổn định và hạn chế tạo thêm kích thích khi bạn đang ngủ dở.",
-    icon: "sleep-waves",
-    accent: "sky",
-    defaultSessionId: "session-3",
-    defaultComboId: "light-sleeper-kit",
   },
 
   early_return: {
     id: "early_return",
-    title: "Tỉnh khó ngủ lại",
+    title: "Để bình tĩnh và ngủ lại",
     summary:
-      "Sau khi tỉnh, bạn mất khá lâu để quay lại giấc ngủ.",
+      "Phiên nghe dành cho lúc bạn đã tỉnh và khó quay lại giấc ngủ.",
     description:
-      "Khó khăn chính không nằm ở lúc bắt đầu đêm mà ở lúc bạn tỉnh giữa chừng hoặc quá sớm. Khi đó, đầu óc có thể hoạt động trở lại và khiến bạn càng nằm càng tỉnh.",
+      "Sau khi tỉnh, việc nhìn giờ hoặc lo rằng ngày mai sẽ mệt có thể khiến bạn càng tỉnh. Phiên này giúp bạn trở lại trạng thái nghỉ mà không tạo thêm kích thích.",
+    confirmedReason:
+      "Bạn vừa muốn ngủ lại sau khi tỉnh, vừa cho biết mình thường tỉnh trong đêm rồi khó quay lại giấc ngủ.",
+    goalPhrase:
+      "bình tĩnh lại và quay về trạng thái nghỉ",
     guidance:
-      "Phiên nghe nên đủ nhẹ để giúp bạn quay lại trạng thái nghỉ mà không làm đầu óc tỉnh thêm.",
+      "Nếu có thể, tránh nhìn đồng hồ và giữ màn hình tối. Hãy nghe ở âm lượng nhỏ để không làm đầu óc tỉnh thêm.",
     icon: "return-arrow",
     accent: "sky",
     defaultSessionId: "session-3",
-    defaultComboId: "light-sleeper-kit",
-  },
-
-  circadian: {
-    id: "circadian",
-    title: "Lệch nhịp ngủ",
-    summary:
-      "Giờ cơ thể muốn ngủ chưa khớp với lịch sống hiện tại.",
-    description:
-      "Bạn có thể ngủ dễ hơn khi được ngủ theo giờ tự nhiên của mình, nhưng thời điểm đó lại quá muộn, quá sớm hoặc thay đổi nhiều so với lịch học và làm việc.",
-    guidance:
-      "Phiên nghe có thể hỗ trợ bạn dịu xuống tối nay, nhưng thay đổi giờ ngủ đều đặn mới là phần quan trọng hơn về lâu dài.",
-    icon: "clock",
-    accent: "sky",
-    defaultSessionId: "session-1",
-    defaultComboId: "general-kit",
-  },
-
-  insufficient: {
-    id: "insufficient",
-    title: "Ngủ chưa đủ",
-    summary:
-      "Khoảng thời gian bạn dành cho giấc ngủ đang ít hơn nhu cầu nghỉ ngơi.",
-    description:
-      "Điểm nổi bật không hẳn là bạn không thể ngủ. Công việc, điện thoại, lịch sinh hoạt hoặc việc chăm sóc người thân đang để lại quá ít thời gian cho một đêm ngủ trọn vẹn.",
-    guidance:
-      "Phiên nghe có thể giúp phần thời gian còn lại dễ chịu hơn, nhưng không thể thay thế số giờ ngủ mà cơ thể đang thiếu.",
-    icon: "hourglass",
-    accent: "violet",
-    defaultSessionId: "session-2",
-    defaultComboId: "general-kit",
-  },
-
-  nonrestorative: {
-    id: "nonrestorative",
-    title: "Ngủ dậy vẫn mệt",
-    summary:
-      "Bạn đã ngủ nhưng cảm giác hồi phục vẫn chưa theo kịp.",
-    description:
-      "Bạn có vẻ đã dành tương đối đủ thời gian cho giấc ngủ nhưng sáng dậy vẫn mệt, đầu nặng hoặc khó tập trung. Nhiều yếu tố khác nhau có thể tạo ra cảm giác này nên quiz không kết luận nguyên nhân.",
-    guidance:
-      "Phiên nghe chỉ hỗ trợ thư giãn. Nếu cảm giác mệt hoặc buồn ngủ ban ngày lặp lại thường xuyên, bạn nên chú ý thêm các khuyến nghị an toàn trong kết quả.",
-    icon: "battery",
-    accent: "sky",
-    defaultSessionId: "session-2",
-    defaultComboId: "general-kit",
   },
 };
 
@@ -140,44 +94,30 @@ export const secondaryTagLabels: Record<
   SecondaryTag,
   string
 > = {
-  rumination:
-    "Đầu vẫn tiếp tục suy nghĩ",
-  worry_stress:
-    "Lo về một việc chưa xong",
-  sleep_anxiety:
-    "Càng cố ngủ càng tỉnh",
-  physical_tension:
-    "Cơ thể khó thả lỏng",
-  phone_delay:
-    "Điện thoại làm giờ ngủ muộn hơn",
-  environment:
-    "Dễ bị ảnh hưởng bởi môi trường",
+  environment_light:
+    "Ánh sáng ảnh hưởng đến không gian ngủ",
+  environment_noise:
+    "Tiếng ồn ảnh hưởng đến không gian ngủ",
+  environment_temperature:
+    "Phòng ngủ nóng hoặc bí",
   physical_discomfort:
-    "Có cảm giác khó chịu trong cơ thể",
-  dream_related:
-    "Giấc mơ làm giấc ngủ kém yên",
-  work_study:
-    "Lịch làm việc hoặc học tập",
-  caregiving:
-    "Việc chăm sóc người thân",
-  shift_work:
-    "Giờ ngủ thay đổi theo ca",
-  social_jetlag:
-    "Cuối tuần lệch nhiều so với ngày thường",
+    "Gối hoặc tư thế nằm chưa thoải mái",
+  phone_delay:
+    "Điện thoại kéo dài thời gian tỉnh táo",
+  no_clear_support_need:
+    "Chưa có một yếu tố môi trường rõ ràng",
 };
 
 export const severityDescriptions: Record<
   SleepSeverityLabel,
   string
 > = {
-  occasional:
-    "Dấu hiệu này hiện xuất hiện thỉnh thoảng.",
-
-  frequent:
-    "Dấu hiệu này đang lặp lại khá thường xuyên.",
-
-  persistent_high_impact:
-    "Tình trạng đã kéo dài và ảnh hưởng rõ đến ban ngày.",
+  low_impact:
+    "Tình trạng hiện chưa ảnh hưởng nhiều đến sinh hoạt ban ngày.",
+  noticeable_impact:
+    "Giấc ngủ đang ảnh hưởng khá rõ đến tập trung, tâm trạng hoặc hiệu suất ban ngày.",
+  safety_attention:
+    "Câu trả lời có dấu hiệu buồn ngủ ban ngày cần được chú ý thêm về an toàn.",
 };
 
 export const safetyNotices: Record<
@@ -186,71 +126,54 @@ export const safetyNotices: Record<
 > = {
   safety_driving: {
     title:
-      "Ưu tiên an toàn khi buồn ngủ",
+      "Không tiếp tục lái xe khi đang buồn ngủ",
     description:
-      "Nếu đang buồn ngủ, bạn không nên lái xe hoặc tiếp tục một việc có thể gây nguy hiểm. Hãy dừng lại và nghỉ ở nơi an toàn.",
+      "Nếu buồn ngủ khi lái xe hoặc vận hành thiết bị, hãy dừng ở nơi an toàn. Audio thư giãn không phải giải pháp để duy trì tỉnh táo.",
     urgent: true,
-  },
-
-  breathing_screen: {
-    title:
-      "Có dấu hiệu hô hấp cần chú ý",
-    description:
-      "Ngáy to, ngừng thở, nghẹt thở hoặc giật mình để hít sâu là những điều phiên thư giãn không thể đánh giá. Bạn nên cân nhắc trao đổi với bác sĩ hoặc cơ sở chuyên về giấc ngủ.",
   },
 
   hypersomnolence_screen: {
     title:
-      "Buồn ngủ ban ngày cần được chú ý",
+      "Buồn ngủ ngoài ý muốn cần được chú ý",
     description:
-      "Ngủ gục ngoài ý muốn hoặc có cơn buồn ngủ ập đến dù đã dành đủ thời gian ngủ là dấu hiệu nên được đánh giá thêm.",
+      "Nếu việc ngủ gục hoặc buồn ngủ ban ngày lặp lại, bạn nên trao đổi với bác sĩ hoặc chuyên gia về giấc ngủ.",
+  },
+
+  breathing_screen: {
+    title:
+      "Dấu hiệu hô hấp khi ngủ cần được kiểm tra thêm",
+    description:
+      "Ngáy to thường xuyên, ngừng thở, nghẹt thở hoặc giật mình hít sâu là những điều audio thư giãn không thể đánh giá. Bạn nên cân nhắc trao đổi với chuyên gia y tế.",
   },
 
   movement_screen: {
     title:
       "Cảm giác ở chân cần được kiểm tra thêm",
     description:
-      "Nếu chân khó chịu khi nằm yên, đỡ khi cử động và thường nặng hơn về tối, đây có thể không chỉ là căng cơ thông thường.",
+      "Nếu chân khó chịu khi nằm yên, đỡ khi cử động và thường rõ hơn về tối, đây có thể không chỉ là căng cơ thông thường.",
   },
 
   parasomnia_screen: {
-    title:
-      "Giữ môi trường ngủ an toàn",
+    title: "Ưu tiên an toàn khi ngủ",
     description:
-      "Mộng du, đấm đá hoặc hành động mạnh theo giấc mơ có thể gây chấn thương. Hãy làm khu vực ngủ an toàn hơn và cân nhắc trao đổi với chuyên gia.",
-  },
-
-  cataplexy_screen: {
-    title:
-      "Dấu hiệu này cần được đánh giá thêm",
-    description:
-      "Cơ thể yếu đi đột ngột khi cười hoặc xúc động, đặc biệt khi đi cùng cơn buồn ngủ, là dấu hiệu quiz không thể giải thích đầy đủ.",
-  },
-
-  persistent_impact: {
-    title:
-      "Tình trạng đã kéo dài",
-    description:
-      "Vì vấn đề đã lặp lại thường xuyên, kéo dài và ảnh hưởng rõ đến ban ngày, bạn nên cân nhắc trao đổi với bác sĩ hoặc chuyên gia về giấc ngủ.",
+      "Đi lại, đấm đá hoặc hành động mạnh khi ngủ có thể gây chấn thương. Hãy làm khu vực ngủ an toàn hơn và cân nhắc trao đổi với chuyên gia.",
   },
 
   low_sleep_high_energy: {
     title:
       "Thay đổi năng lượng cần được chú ý",
     description:
-      "Nếu bạn ngủ rất ít trong nhiều ngày nhưng vẫn nhiều năng lượng, hoạt động hoặc nói nhanh hơn rõ rệt, hãy cân nhắc trao đổi sớm với chuyên gia y tế.",
+      "Nếu bạn ngủ rất ít trong nhiều ngày nhưng vẫn nhiều năng lượng hoặc hoạt động khác thường, hãy cân nhắc trao đổi sớm với chuyên gia y tế.",
   },
 };
 
 export const safetyFlagPriority: SafetyFlag[] = [
   "safety_driving",
-  "breathing_screen",
   "hypersomnolence_screen",
-  "cataplexy_screen",
+  "breathing_screen",
   "parasomnia_screen",
   "movement_screen",
   "low_sleep_high_energy",
-  "persistent_impact",
 ];
 
 export function getSleepProfile(
