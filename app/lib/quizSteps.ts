@@ -63,9 +63,9 @@ export const quizSteps: QuizStep[] = [
     questions: [
       {
         id: "experience_match",
-        title: "Điều nào giống bạn nhất?",
+        title: "Trong những đêm khó ngủ, điều nào thường xảy ra rõ nhất?",
         description:
-          "Không cần hoàn toàn chính xác, chỉ cần chọn điều gần nhất.",
+          "Chọn trải nghiệm gần với bạn nhất, dù không hoàn toàn giống.",
         type: "single",
         required: true,
         layout: "stack",
@@ -105,9 +105,9 @@ export const quizSteps: QuizStep[] = [
       {
         id: "support_need",
         title:
-          "Điều nào đang ảnh hưởng rõ nhất đến không gian ngủ của bạn?",
+          "Tối nay, điều gì dễ ảnh hưởng đến giấc ngủ của bạn nhất?",
         description:
-          "Chọn một điều bạn muốn cải thiện trước.",
+          "Chọn điều bạn nhận thấy rõ nhất, hoặc chọn dòng cuối nếu không có.",
         type: "single",
         required: true,
         layout: "stack",
@@ -203,7 +203,7 @@ export const quizSteps: QuizStep[] = [
       {
         id: "safety_screen",
         title:
-          "Bạn hoặc người ngủ cùng có nhận thấy dấu hiệu nào dưới đây không?",
+          "Trước khi bắt đầu, có điều nào dưới đây giống bạn không?",
         description:
           "Có thể chọn nhiều. Nếu không có, chọn dòng cuối.",
         type: "multi",
