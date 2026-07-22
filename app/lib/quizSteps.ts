@@ -50,7 +50,7 @@ export const quizSteps: QuizStep[] = [
           {
             value: "early_return",
             label:
-              "Giúp tôi bình tĩnh và ngủ lại sau khi tỉnh giấc",
+              "Giúp bình tĩnh và ngủ lại sau khi tỉnh giấc",
             icon: "return-arrow",
           },
         ],
@@ -85,7 +85,7 @@ export const quizSteps: QuizStep[] = [
           {
             value: "early_return",
             label:
-              "Tôi ngủ được nhưng thường tỉnh rồi khó ngủ lại",
+              "Tôi ngủ được nhưng thường tỉnh nữa đêm rồi khó ngủ lại",
             icon: "sleep-waves",
           },
           {
