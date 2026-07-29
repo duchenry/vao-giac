@@ -37,7 +37,7 @@ export const guidedSessions: Record<
     title: "Để đầu óc chậm lại",
     description:
       "Lời dẫn nhẹ giúp bạn rời khỏi dòng suy nghĩ và chuyển dần sang trạng thái nghỉ.",
-    audioUrl: "/audio/session-1.mp3",
+    audioUrl: "https://pub-3319799d4810415a9ec3de8569df89e4.r2.dev/mind-active-v1.mp3",
     audioFormat: "mp3",
     previewSeconds:
       GUIDED_SESSION_PREVIEW_SECONDS,

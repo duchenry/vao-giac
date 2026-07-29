@@ -17,7 +17,6 @@ import {
 } from "../lib/resultEngine";
 import {
   getSafetyNotice,
-  severityDescriptions,
 } from "../lib/sleepProfiles";
 import { loadSleepCheck } from "../lib/sleepStorage";
 import type {
@@ -262,7 +261,7 @@ export default function ResultPage() {
     getGuidedSession(
       result.sessionId,
     );
-
+  console.log("guidedSession", guidedSession)
   const safetyNotices =
     result.safetyFlags.map(
       (flag) => ({
@@ -315,12 +314,12 @@ export default function ResultPage() {
           <div className="h-10 w-10" />
         </header>
 
-        <section className="py-8">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] shadow-[0_0_45px_rgba(139,92,246,0.22)]">
-            <div className="hero-orb h-14 w-14 rounded-full" />
+        <section className="py-6">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] shadow-[0_0_40px_rgba(139,92,246,0.2)]">
+            <div className="hero-orb h-11 w-11 rounded-full" />
           </div>
 
-          <div className="mt-5 text-center">
+          <div className="mt-4 text-center">
             <p className="text-xs font-medium tracking-wide text-violet-200/80">
               PHIÊN PHÙ HỢP VỚI MỤC TIÊU TỐI NAY
             </p>
@@ -332,114 +331,27 @@ export default function ResultPage() {
             <p className="mt-3 text-base leading-6 text-white/72">
               {result.subtitle}
             </p>
-
-            <p className="mx-auto mt-4 max-w-sm text-sm leading-6 text-white/55">
-              {result.description}
-            </p>
           </div>
 
-          <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.045] p-5">
+          <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.045] p-4">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-violet-400/10 text-sm text-violet-200">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-400/10 text-sm text-violet-200">
                 ✓
               </span>
 
               <div>
-              <p className="text-sm font-medium text-white/86">
+                <p className="text-sm font-medium text-white/86">
                   Vì sao phiên này được chọn?
                 </p>
 
-                <p className="mt-1.5 text-sm leading-6 text-white/55">
+                <p className="mt-1 text-sm leading-5 text-white/55">
                   {result.reason}
                 </p>
               </div>
             </div>
-
-            <div className="mt-4 border-t border-white/8 pt-4">
-              <p className="text-sm font-medium text-white/86">
-                Mức ảnh hưởng hiện tại
-              </p>
-
-              <p className="mt-1.5 text-sm leading-6 text-white/55">
-                {
-                  severityDescriptions[
-                    result.severityLabel
-                  ]
-                }
-              </p>
-            </div>
-
-            <div className="mt-4 border-t border-white/8 pt-4">
-              <p className="text-sm font-medium text-white/86">
-                Gợi ý cho tối nay
-              </p>
-
-              <p className="mt-1.5 text-sm leading-6 text-white/55">
-                {result.guidance}
-              </p>
-            </div>
           </div>
 
-          {safetyNotices.length >
-            0 && (
-            <section
-              aria-labelledby="safety-title"
-              className="mt-5 rounded-3xl border border-amber-300/15 bg-amber-300/[0.055] p-5"
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-amber-300/10 text-amber-200">
-                  !
-                </span>
-
-                <div>
-                  <p className="text-[11px] font-medium tracking-wide text-amber-200/65">
-                    KHÔNG PHẢI CHẨN
-                    ĐOÁN
-                  </p>
-
-                  <h2
-                    id="safety-title"
-                    className="mt-0.5 text-base font-semibold text-white/90"
-                  >
-                    Một vài dấu hiệu
-                    cần lưu ý
-                  </h2>
-                </div>
-              </div>
-
-              <div className="mt-4 space-y-3">
-                {safetyNotices.map(
-                  (notice) => (
-                    <div
-                      key={
-                        notice.flag
-                      }
-                      className={[
-                        "rounded-2xl border p-4",
-                        notice.urgent
-                          ? "border-rose-300/20 bg-rose-300/[0.06]"
-                          : "border-white/8 bg-black/10",
-                      ].join(" ")}
-                    >
-                      <h3 className="text-sm font-medium text-white/86">
-                        {
-                          notice.title
-                        }
-                      </h3>
-
-                      <p className="mt-1.5 text-xs leading-5 text-white/52">
-                        {
-                          notice.description
-                        }
-                      </p>
-                    </div>
-                  ),
-                )}
-              </div>
-            </section>
-          )}
-
-          <div className="mt-6">
+          <div className="mt-5">
             <SleepSoundPreview
               audioUrl={
                 guidedSession.audioUrl
@@ -503,6 +415,65 @@ export default function ResultPage() {
               }}
             />
           </div>
+
+          {safetyNotices.length >
+            0 && (
+            <section
+              aria-labelledby="safety-title"
+              className="mt-5 rounded-3xl border border-amber-300/15 bg-amber-300/[0.055] p-5"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-amber-300/10 text-amber-200">
+                  !
+                </span>
+
+                <div>
+                  <p className="text-[11px] font-medium tracking-wide text-amber-200/65">
+                    KHÔNG PHẢI CHẨN
+                    ĐOÁN
+                  </p>
+
+                  <h2
+                    id="safety-title"
+                    className="mt-0.5 text-base font-semibold text-white/90"
+                  >
+                    Một vài dấu hiệu
+                    cần lưu ý
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {safetyNotices.map(
+                  (notice) => (
+                    <div
+                      key={
+                        notice.flag
+                      }
+                      className={[
+                        "rounded-2xl border p-4",
+                        notice.urgent
+                          ? "border-rose-300/20 bg-rose-300/[0.06]"
+                          : "border-white/8 bg-black/10",
+                      ].join(" ")}
+                    >
+                      <h3 className="text-sm font-medium text-white/86">
+                        {
+                          notice.title
+                        }
+                      </h3>
+
+                      <p className="mt-1.5 text-xs leading-5 text-white/52">
+                        {
+                          notice.description
+                        }
+                      </p>
+                    </div>
+                  ),
+                )}
+              </div>
+            </section>
+          )}
 
           <ProductComboSection
             comboId={result.comboId}

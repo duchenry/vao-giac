@@ -7,16 +7,22 @@ import type {
 const NONE_VALUE = "none";
 
 /**
- * Schema v4 chuyển quiz từ 7 profile sang 3 mục tiêu nghe trực tiếp.
- * Tăng version để dữ liệu câu trả lời cũ trong localStorage tự được loại bỏ.
+ * Schema v5:
+ * - Giữ quiz theo 3 mục tiêu nghe trực tiếp.
+ * - Đổi câu hỏi support_need thành nhu cầu người dùng muốn cải thiện,
+ *   không diễn đạt như hệ thống đang xác định nguyên nhân mất ngủ.
+ * - Bỏ breathing_unknown vì lựa chọn này không làm thay đổi kết quả.
+ * - Sửa lỗi chính tả "tỉnh nữa đêm" thành "tỉnh giữa đêm".
+ *
+ * Tăng version để dữ liệu v4 trong localStorage không bị dùng lại.
  */
-export const QUIZ_SCHEMA_VERSION = 4;
+export const QUIZ_SCHEMA_VERSION = 5;
 
 /**
  * Năm bước, mỗi bước trả lời đúng một việc:
  * 1. Chọn mục tiêu audio.
  * 2. Xác nhận trải nghiệm.
- * 3. Chọn nhu cầu hỗ trợ/combo.
+ * 3. Chọn yếu tố muốn cải thiện trước.
  * 4. Ghi nhận ảnh hưởng ban ngày.
  * 5. Kiểm tra dấu hiệu cần lưu ý.
  */
@@ -63,7 +69,8 @@ export const quizSteps: QuizStep[] = [
     questions: [
       {
         id: "experience_match",
-        title: "Trong những đêm khó ngủ, điều nào thường xảy ra rõ nhất?",
+        title:
+          "Trong những đêm khó ngủ, điều nào thường xảy ra rõ nhất?",
         description:
           "Chọn trải nghiệm gần với bạn nhất, dù không hoàn toàn giống.",
         type: "single",
@@ -85,7 +92,7 @@ export const quizSteps: QuizStep[] = [
           {
             value: "early_return",
             label:
-              "Tôi ngủ được nhưng thường tỉnh nữa đêm rồi khó ngủ lại",
+              "Tôi ngủ được nhưng thường tỉnh giữa đêm rồi khó ngủ lại",
             icon: "sleep-waves",
           },
           {
@@ -105,9 +112,9 @@ export const quizSteps: QuizStep[] = [
       {
         id: "support_need",
         title:
-          "Tối nay, điều gì dễ ảnh hưởng đến giấc ngủ của bạn nhất?",
+          "Ngoài điều trên, có yếu tố nào bạn muốn cải thiện trước?",
         description:
-          "Chọn điều bạn nhận thấy rõ nhất, hoặc chọn dòng cuối nếu không có.",
+          "Chọn một điều gần với tối nay nhất, hoặc dòng cuối nếu không có.",
         type: "single",
         required: true,
         layout: "stack",
@@ -221,12 +228,6 @@ export const quizSteps: QuizStep[] = [
             label:
               "Có lúc ngừng thở, nghẹt thở hoặc giật mình hít sâu",
             icon: "breathing",
-          },
-          {
-            value: "breathing_unknown",
-            label:
-              "Tôi ngủ một mình nên không biết mình có ngáy hoặc ngừng thở không",
-            icon: "question",
           },
           {
             value: "leg_urge",

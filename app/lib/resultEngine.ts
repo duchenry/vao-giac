@@ -16,12 +16,42 @@ export type SleepResultConfidence =
   | "confirmed"
   | "goal_based";
 
+export type SleepSupportNeed =
+  | "light"
+  | "noise"
+  | "temperature"
+  | "discomfort"
+  | "phone"
+  | "none";
+
+/**
+ * normal:
+ *   Có thể hiển thị khu vực gợi ý sản phẩm theo supportNeed.
+ *
+ * deprioritized:
+ *   Hiển thị lưu ý an toàn trước. Khu vực sản phẩm chỉ ở mức phụ.
+ *
+ * hidden:
+ *   Không đẩy CTA sản phẩm trên kết quả hiện tại.
+ */
+export type ProductRecommendationMode =
+  | "normal"
+  | "deprioritized"
+  | "hidden";
+
 export type SleepResult = {
   id: SleepProfileId;
   profileId: SleepProfileId;
   secondaryTags: SecondaryTag[];
   safetyFlags: SafetyFlag[];
+
+  /**
+   * Giữ field cũ để không làm vỡ UI.
+   * Field này chỉ phản ánh ảnh hưởng ban ngày,
+   * không phải chẩn đoán mức độ rối loạn giấc ngủ.
+   */
   severityLabel: SleepSeverityLabel;
+
   confidence: SleepResultConfidence;
 
   title: string;
@@ -31,7 +61,16 @@ export type SleepResult = {
   guidance: string;
 
   sessionId: GuidedSessionId;
+
+  /**
+   * Giữ comboId dạng string để tương thích lookup hiện tại.
+   * ResultPage phải đọc productRecommendationMode trước khi render combo.
+   */
   comboId: string;
+
+  supportNeed: SleepSupportNeed;
+  productRecommendationMode:
+    ProductRecommendationMode;
 };
 
 const profileIds: SleepProfileId[] = [
@@ -40,12 +79,32 @@ const profileIds: SleepProfileId[] = [
   "early_return",
 ];
 
+const supportNeeds: SleepSupportNeed[] = [
+  "light",
+  "noise",
+  "temperature",
+  "discomfort",
+  "phone",
+  "none",
+];
+
 function isSleepProfileId(
   value: unknown,
 ): value is SleepProfileId {
   return (
     typeof value === "string" &&
     profileIds.includes(value as SleepProfileId)
+  );
+}
+
+function isSleepSupportNeed(
+  value: unknown,
+): value is SleepSupportNeed {
+  return (
+    typeof value === "string" &&
+    supportNeeds.includes(
+      value as SleepSupportNeed,
+    )
   );
 }
 
@@ -70,10 +129,33 @@ function getAnswerValues(
   return [];
 }
 
+function getSingleAnswer(
+  value: string | string[] | undefined,
+): string | undefined {
+  if (Array.isArray(value)) {
+    return value.find(
+      (item) =>
+        typeof item === "string" &&
+        item.trim().length > 0,
+    );
+  }
+
+  if (
+    typeof value === "string" &&
+    value.trim().length > 0
+  ) {
+    return value;
+  }
+
+  return undefined;
+}
+
 function resolveProfileId(
   answers: QuizAnswers,
 ): SleepProfileId {
-  const selectedGoal = answers.audio_goal;
+  const selectedGoal = getSingleAnswer(
+    answers.audio_goal,
+  );
 
   if (isSleepProfileId(selectedGoal)) {
     return selectedGoal;
@@ -86,8 +168,18 @@ function resolveProfileId(
   return "mind_active";
 }
 
+function resolveSupportNeed(
+  value: string | string[] | undefined,
+): SleepSupportNeed {
+  const normalizedValue = getSingleAnswer(value);
+
+  return isSleepSupportNeed(normalizedValue)
+    ? normalizedValue
+    : "none";
+}
+
 function resolveSecondaryTags(
-  supportNeed: string | string[] | undefined,
+  supportNeed: SleepSupportNeed,
 ): SecondaryTag[] {
   switch (supportNeed) {
     case "light":
@@ -106,7 +198,7 @@ function resolveSecondaryTags(
 }
 
 function resolveComboId(
-  supportNeed: string | string[] | undefined,
+  supportNeed: SleepSupportNeed,
 ): string {
   switch (supportNeed) {
     case "light":
@@ -120,21 +212,32 @@ function resolveComboId(
     case "phone":
       return "screen-reset-kit";
     default:
+      /**
+       * Giữ fallback cũ để lookup combo hiện tại không bị lỗi.
+       * ResultPage không được render combo này khi
+       * productRecommendationMode !== "normal".
+       */
       return "general-kit";
   }
 }
 
-function resolveSeverity(
-  daytimeImpact: string | string[] | undefined,
+function resolveDaytimeImpactLabel(
+  daytimeImpact:
+    | string
+    | string[]
+    | undefined,
 ): SleepSeverityLabel {
+  const normalizedValue =
+    getSingleAnswer(daytimeImpact);
+
   if (
-    daytimeImpact === "unintentional_sleep" ||
-    daytimeImpact === "unsafe_sleepiness"
+    normalizedValue === "unintentional_sleep" ||
+    normalizedValue === "unsafe_sleepiness"
   ) {
     return "safety_attention";
   }
 
-  if (daytimeImpact === "clear_impact") {
+  if (normalizedValue === "clear_impact") {
     return "noticeable_impact";
   }
 
@@ -146,17 +249,15 @@ function resolveSafetyFlags(
 ): SafetyFlag[] {
   const flags = new Set<SafetyFlag>();
 
-  if (
-    answers.daytime_impact ===
-    "unintentional_sleep"
-  ) {
+  const daytimeImpact = getSingleAnswer(
+    answers.daytime_impact,
+  );
+
+  if (daytimeImpact === "unintentional_sleep") {
     flags.add("hypersomnolence_screen");
   }
 
-  if (
-    answers.daytime_impact ===
-    "unsafe_sleepiness"
-  ) {
+  if (daytimeImpact === "unsafe_sleepiness") {
     flags.add("safety_driving");
     flags.add("hypersomnolence_screen");
   }
@@ -195,23 +296,50 @@ function resolveSafetyFlags(
   );
 }
 
+function resolveProductRecommendationMode(
+  supportNeed: SleepSupportNeed,
+  safetyFlags: SafetyFlag[],
+): ProductRecommendationMode {
+  if (supportNeed === "none") {
+    return "hidden";
+  }
+
+  if (
+    safetyFlags.includes("safety_driving") ||
+    safetyFlags.includes("parasomnia_screen")
+  ) {
+    return "hidden";
+  }
+
+  if (safetyFlags.length > 0) {
+    return "deprioritized";
+  }
+
+  return "normal";
+}
+
 function resolveReason(
   profileId: SleepProfileId,
-  experienceMatch: string | string[] | undefined,
+  experienceMatch:
+    | string
+    | string[]
+    | undefined,
 ): {
   confidence: SleepResultConfidence;
   reason: string;
 } {
   const profile = getSleepProfile(profileId);
+  const normalizedExperience =
+    getSingleAnswer(experienceMatch);
 
-  if (experienceMatch === profileId) {
+  if (normalizedExperience === profileId) {
     return {
       confidence: "confirmed",
       reason: profile.confirmedReason,
     };
   }
 
-  if (experienceMatch === "mixed") {
+  if (normalizedExperience === "mixed") {
     return {
       confidence: "goal_based",
       reason:
@@ -222,7 +350,7 @@ function resolveReason(
   return {
     confidence: "goal_based",
     reason:
-      `Bạn đang gặp nhiều hơn một trạng thái. Vào Giấc ưu tiên điều bạn muốn cải thiện tối nay: ${profile.goalPhrase}.`,
+      `Điều thường xảy ra trong những đêm khó ngủ và mục tiêu bạn chọn tối nay không hoàn toàn giống nhau. Vào Giấc ưu tiên điều bạn muốn được hỗ trợ lúc này: ${profile.goalPhrase}.`,
   };
 }
 
@@ -236,6 +364,14 @@ export function getSleepResult(
     normalizedAnswers,
   );
 
+  const supportNeed = resolveSupportNeed(
+    normalizedAnswers.support_need,
+  );
+
+  const safetyFlags = resolveSafetyFlags(
+    normalizedAnswers,
+  );
+
   const profile = getSleepProfile(profileId);
 
   const { confidence, reason } = resolveReason(
@@ -246,15 +382,15 @@ export function getSleepResult(
   return {
     id: profileId,
     profileId,
-    secondaryTags: resolveSecondaryTags(
-      normalizedAnswers.support_need,
-    ),
-    safetyFlags: resolveSafetyFlags(
-      normalizedAnswers,
-    ),
-    severityLabel: resolveSeverity(
-      normalizedAnswers.daytime_impact,
-    ),
+    secondaryTags:
+      resolveSecondaryTags(supportNeed),
+    safetyFlags,
+
+    severityLabel:
+      resolveDaytimeImpactLabel(
+        normalizedAnswers.daytime_impact,
+      ),
+
     confidence,
 
     title: profile.title,
@@ -264,8 +400,13 @@ export function getSleepResult(
     guidance: profile.guidance,
 
     sessionId: profile.defaultSessionId,
-    comboId: resolveComboId(
-      normalizedAnswers.support_need,
-    ),
+    comboId: resolveComboId(supportNeed),
+
+    supportNeed,
+    productRecommendationMode:
+      resolveProductRecommendationMode(
+        supportNeed,
+        safetyFlags,
+      ),
   };
 }

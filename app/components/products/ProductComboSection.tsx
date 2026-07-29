@@ -1,122 +1,145 @@
 "use client";
 
-import { trackEvent } from "@/app/lib/clientEvents";
-import { getProductCombo } from "@/app/lib/productCombos";
-import Image from "next/image";
+import {
+  getProductCombo,
+  type ProductItem,
+} from "../../lib/productCombos";
+import { trackEvent } from "../../lib/clientEvents";
 
 type ProductComboSectionProps = {
   comboId: string;
   resultId: string;
 };
 
+function ProductImage({
+  product,
+}: {
+  product: ProductItem;
+}) {
+  if (product.imageUrl) {
+    return (
+      <div
+        role="img"
+        aria-label={product.title}
+        className="h-16 w-16 shrink-0 rounded-2xl border border-white/8 bg-cover bg-center"
+        style={{
+          backgroundImage: `url("${product.imageUrl}")`,
+        }}
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/8 bg-gradient-to-br from-violet-400/20 to-sky-400/10 text-lg text-white/55"
+    >
+      ◌
+    </div>
+  );
+}
+
 export function ProductComboSection({
   comboId,
   resultId,
 }: ProductComboSectionProps) {
-  const combo = getProductCombo(comboId);
+  const combo = getProductCombo(
+    comboId,
+  );
 
   return (
-    <section className="mt-8 glass-card rounded-[2rem] p-5">
-      <p className="text-sm text-violet-200/80">Gợi ý cho tối nay</p>
+    <section
+      aria-labelledby="product-combo-title"
+      data-result-id={resultId}
+      className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-5"
+    >
+      <p className="text-[11px] font-medium tracking-wide text-violet-200/70">
+        GỢI Ý DỰA TRÊN LỰA CHỌN CỦA BẠN
+      </p>
 
-      <h2 className="mt-2 text-2xl font-semibold leading-tight">
+      <h2
+        id="product-combo-title"
+        className="mt-1.5 text-lg font-semibold leading-6 text-white/92"
+      >
         {combo.title}
       </h2>
 
-      <p className="mt-3 text-sm leading-6 text-white/60">
+      <p className="mt-2 text-sm leading-5 text-white/55">
         {combo.subtitle}
       </p>
 
-      <p className="mt-3 text-sm leading-6 text-white/45">
-        {combo.description}
-      </p>
+      <div className="mt-4 space-y-3">
+        {combo.products.slice(0, 2).map(
+          (product) => {
+            const hasAffiliateUrl =
+              product.affiliateUrl.trim()
+                .length > 0;
 
-      <div className="mt-5 space-y-3">
-        {combo.products.map((product) => {
-          const hasAffiliateUrl =
-            product.affiliateUrl.trim().length > 0 &&
-            product.affiliateUrl !== "#";
+            return (
+              <article
+                key={product.id}
+                className="rounded-2xl border border-white/8 bg-black/10 p-3.5"
+              >
+                <div className="flex gap-3">
+                  <ProductImage
+                    product={product}
+                  />
 
-          return (
-          <a
-            key={product.id}
-            href={
-              hasAffiliateUrl
-                ? product.affiliateUrl
-                : undefined
-            }
-            aria-label={`Xem gợi ý: ${product.title}`}
-            aria-disabled={!hasAffiliateUrl}
-            target={hasAffiliateUrl ? "_blank" : undefined}
-            rel={
-              hasAffiliateUrl
-                ? "noopener noreferrer sponsored"
-                : undefined
-            }
-            onClick={(event) => {
-              if (!hasAffiliateUrl) {
-                event.preventDefault();
-                return;
-              }
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-violet-200/65">
+                      {product.tag}
+                    </p>
 
-              trackEvent({
-                eventName: "product_clicked",
-                resultId,
-                comboId,
-                productId: product.id,
-                metadata: {
-                  productTitle: product.title,
-                },
-              });
-            }}
-            className="group flex gap-4 rounded-3xl border border-white/10 bg-white/[0.055] p-3 transition active:scale-[0.99]"
-          >
-            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/25 via-blue-500/15 to-white/5">
-              {product.imageUrl ? (
-                <Image
-                  src={product.imageUrl}
-                  alt={product.title}
-                  fill
-                  sizes="96px"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center px-2 text-center">
-                  <div className="h-8 w-8 rounded-full bg-white/12 shadow-[0_0_28px_rgba(139,92,246,0.35)]" />
+                    <h3 className="mt-0.5 text-sm font-medium leading-5 text-white/88">
+                      {product.title}
+                    </h3>
 
-                  <span className="mt-2 text-[10px] leading-3 text-white/35">
-                    Ảnh sản phẩm
-                  </span>
+                    <p className="mt-1 text-xs leading-5 text-white/48">
+                      {product.reason}
+                    </p>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            <div className="min-w-0 flex-1 py-1">
-              <span className="rounded-full border border-white/10 bg-white/8 px-2 py-1 text-[10px] text-white/55">
-                {product.tag}
-              </span>
-
-              <h3 className="mt-2 text-sm font-semibold leading-5 text-white/90">
-                {product.title}
-              </h3>
-
-              <p className="mt-1 text-xs leading-5 text-white/48">
-                {product.reason}
-              </p>
-
-              <span className="mt-2 block text-xs text-violet-200/75">
-                {hasAffiliateUrl
-                  ? "Xem sản phẩm →"
-                  : "Link đang được cập nhật"}
-              </span>
-            </div>
-          </a>
-          );
-        })}
+                {hasAffiliateUrl ? (
+                  <a
+                    href={
+                      product.affiliateUrl
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    onClick={() => {
+                      void trackEvent({
+                        eventName:
+                          "affiliate_clicked",
+                        resultId,
+                        comboId,
+                        metadata: {
+                          productId:
+                            product.id,
+                          productTag:
+                            product.tag,
+                        },
+                      });
+                    }}
+                    className="mt-3 flex w-full items-center justify-center rounded-xl border border-violet-300/20 bg-violet-400/10 px-4 py-2.5 text-xs font-medium text-violet-100 transition hover:bg-violet-400/15 active:scale-[0.99]"
+                  >
+                    Xem sản phẩm
+                  </a>
+                ) : (
+                  <span className="mt-3 flex w-full cursor-not-allowed items-center justify-center rounded-xl border border-white/8 bg-white/[0.035] px-4 py-2.5 text-xs text-white/35">
+                    Sắp cập nhật
+                  </span>
+                )}
+              </article>
+            );
+          },
+        )}
       </div>
 
-      <p className="mt-4 text-center text-[11px] leading-5 text-white/32">
-        Một số liên kết là liên kết tiếp thị liên kết. Vào Giấc có thể nhận hoa hồng nếu bạn mua, giá của bạn không thay đổi. Đây không phải lời khuyên y tế.
+      <p className="mt-4 text-center text-[11px] leading-4 text-white/35">
+        Chỉ tham khảo lựa chọn phù hợp
+        với nhu cầu thực tế; bạn không
+        cần mua cả bộ.
       </p>
     </section>
   );
