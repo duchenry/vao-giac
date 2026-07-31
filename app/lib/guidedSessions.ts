@@ -37,7 +37,7 @@ export const guidedSessions: Record<
     title: "Để đầu óc chậm lại",
     description:
       "Lời dẫn nhẹ giúp bạn rời khỏi dòng suy nghĩ và chuyển dần sang trạng thái nghỉ.",
-    audioUrl: "https://audio.vaogiac.com/mind-active-v1.mp3",
+    audioUrl: "https://audio.vaogiac.com/calm-the-mind-v1.MP3",
     audioFormat: "mp3",
     previewSeconds:
       GUIDED_SESSION_PREVIEW_SECONDS,
@@ -52,7 +52,7 @@ export const guidedSessions: Record<
     title: "Để cơ thể thả lỏng",
     description:
       "Lời dẫn đưa sự chú ý về cơ thể và giúp từng vùng căng dịu xuống từ từ.",
-    audioUrl: "https://audio.vaogiac.com/mind-active-v1.mp3",
+    audioUrl: "https://audio.vaogiac.com/relax-the-body-v1.MP3",
     audioFormat: "mp3",
     previewSeconds:
       GUIDED_SESSION_PREVIEW_SECONDS,
@@ -67,7 +67,7 @@ export const guidedSessions: Record<
     title: "Để bình tĩnh và ngủ lại",
     description:
       "Lời dẫn đủ nhẹ để bạn quay về trạng thái nghỉ sau khi tỉnh giấc.",
-    audioUrl: "https://audio.vaogiac.com/mind-active-v1.mp3",
+    audioUrl: "https://audio.vaogiac.com/return-to-sleep-v1.MP3",
     audioFormat: "mp3",
     previewSeconds:
       GUIDED_SESSION_PREVIEW_SECONDS,

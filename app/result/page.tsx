@@ -261,7 +261,6 @@ export default function ResultPage() {
     getGuidedSession(
       result.sessionId,
     );
-  console.log("guidedSession", guidedSession)
   const safetyNotices =
     result.safetyFlags.map(
       (flag) => ({
