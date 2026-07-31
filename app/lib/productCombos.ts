@@ -42,8 +42,8 @@ export const productCombos: Record<
         tag: "Chặn ánh sáng",
         reason:
           "Hữu ích khi bạn không thể làm tối hoàn toàn căn phòng.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/bit-mat.jpg",
+        affiliateUrl: "https://s.shopee.vn/4AymLr1G17",
       },
       {
         id: "warm-night-light",
@@ -51,8 +51,8 @@ export const productCombos: Record<
         tag: "Ánh sáng dịu",
         reason:
           "Dùng thay đèn trắng mạnh khi bạn vẫn cần ánh sáng vào buổi tối.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/den-ngu.jpg",
+        affiliateUrl: "https://s.shopee.vn/5q70Kzf0Qp",
       },
     ],
   },
@@ -71,8 +71,8 @@ export const productCombos: Record<
         tag: "Giảm nhiễu",
         reason:
           "Phù hợp khi tiếng ồn bên ngoài là yếu tố bạn khó kiểm soát.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/nut-tai.jpg",
+        affiliateUrl: "https://s.shopee.vn/20uHm1tR45",
       },
       {
         id: "door-gap-seal",
@@ -80,8 +80,8 @@ export const productCombos: Record<
         tag: "Giảm lọt âm",
         reason:
           "Có thể hỗ trợ nếu tiếng động và ánh sáng chủ yếu lọt qua khe cửa.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/nep-mut.jpg",
+        affiliateUrl: "https://s.shopee.vn/1gHRNZPr1c",
       },
     ],
   },
@@ -100,8 +100,8 @@ export const productCombos: Record<
         tag: "Thông thoáng",
         reason:
           "Tạo luồng khí dễ chịu hơn mà hạn chế thêm tiếng động lớn.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/quat-tich-dien.jpg",
+        affiliateUrl: "https://s.shopee.vn/4AymMFN7J9",
       },
       {
         id: "breathable-pillowcase",
@@ -109,8 +109,8 @@ export const productCombos: Record<
         tag: "Bớt bí",
         reason:
           "Phù hợp nếu vùng đầu và cổ thường nóng khi nằm.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/vo-goi.jpg",
+        affiliateUrl: "https://s.shopee.vn/1Vy1BPhowM",
       },
     ],
   },
@@ -129,8 +129,8 @@ export const productCombos: Record<
         tag: "Điểm tựa",
         reason:
           "Có thể hữu ích khi gối hiện tại khiến cổ hoặc vai không thoải mái.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/goi-chu-u.jpg",
+        affiliateUrl: "https://s.shopee.vn/1gHRQ5EOiU",
       },
       {
         id: "body-pillow",
@@ -138,8 +138,8 @@ export const productCombos: Record<
         tag: "Ổn định tư thế",
         reason:
           "Tạo thêm điểm tựa nếu bạn khó tìm được tư thế nằm dễ chịu.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/goi-om.jpg",
+        affiliateUrl: "https://s.shopee.vn/7ps4lUQ9Zu",
       },
     ],
   },
@@ -158,8 +158,8 @@ export const productCombos: Record<
         tag: "Xa điện thoại",
         reason:
           "Giúp bạn không cần đặt điện thoại cạnh giường chỉ để báo thức.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/dong-ho.jpg",
+        affiliateUrl: "https://s.shopee.vn/9V0IiHsM1G",
       },
       {
         id: "phone-stand-away",
@@ -167,8 +167,8 @@ export const productCombos: Record<
         tag: "Tạo khoảng cách",
         reason:
           "Một thay đổi vật lý nhỏ giúp giảm thói quen với tay lấy điện thoại.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/gia-do-dt.jpg",
+        affiliateUrl: "https://s.shopee.vn/2g9yZs8tCI",
       },
     ],
   },
@@ -187,8 +187,8 @@ export const productCombos: Record<
         tag: "Ghi ra",
         reason:
           "Dùng để ghi nhanh điều còn dang dở thay vì tiếp tục giữ trong đầu.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/so-tay.jpg",
+        affiliateUrl: "https://s.shopee.vn/2qTOlHeV4g",
       },
       {
         id: "basic-warm-light",
@@ -196,8 +196,8 @@ export const productCombos: Record<
         tag: "Dịu hơn",
         reason:
           "Một lựa chọn nhẹ hơn khi bạn vẫn cần ánh sáng vào buổi tối.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/den-ngu.jpg",
+        affiliateUrl: "https://s.shopee.vn/5q70Kzf0Qp",
       },
     ],
   },
@@ -219,8 +219,8 @@ export const productCombos: Record<
         tag: "Ghi ra",
         reason:
           "Dùng để ghi nhanh việc còn dang dở thay vì tiếp tục giữ mọi thứ trong đầu.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/so-tay.jpg",
+        affiliateUrl: "https://s.shopee.vn/2qTOlHeV4g",
       },
       {
         id: "listen-alarm-clock",
@@ -228,8 +228,8 @@ export const productCombos: Record<
         tag: "Để điện thoại xa hơn",
         reason:
           "Giúp bạn không cần đặt điện thoại cạnh giường chỉ để xem giờ hoặc đặt báo thức.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/dong-ho.jpg",
+        affiliateUrl: "https://s.shopee.vn/9V0IiHsM1G",
       },
     ],
   },
@@ -251,8 +251,8 @@ export const productCombos: Record<
         tag: "Tư thế dễ chịu hơn",
         reason:
           "Có thể dùng để kê tay, chân hoặc tạo thêm điểm tựa khi bạn thường xuyên phải đổi tư thế.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/goi-chu-u.jpg",
+        affiliateUrl: "https://s.shopee.vn/1gHRQ5EOiU",
       },
       {
         id: "listen-breathable-pillowcase",
@@ -260,8 +260,8 @@ export const productCombos: Record<
         tag: "Bớt nóng và bí",
         reason:
           "Phù hợp khi vùng đầu, cổ hoặc mặt thường nóng và khó chịu lúc nằm.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/vo-goi.jpg",
+        affiliateUrl: "https://s.shopee.vn/1Vy1BPhowM",
       },
     ],
   },
@@ -283,8 +283,8 @@ export const productCombos: Record<
         tag: "Không phải bật đèn lớn",
         reason:
           "Cung cấp vừa đủ ánh sáng khi bạn cần rời giường mà không phải bật đèn phòng quá sáng.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/den-ngu.jpg",
+        affiliateUrl: "https://s.shopee.vn/5q70Kzf0Qp",
       },
       {
         id: "listen-soft-sleep-mask",
@@ -292,8 +292,8 @@ export const productCombos: Record<
         tag: "Giữ không gian tối",
         reason:
           "Hữu ích khi ánh sáng ngoài phòng hoặc ánh sáng buổi sớm làm bạn khó trở lại trạng thái nghỉ.",
-        imageUrl: null,
-        affiliateUrl: "",
+        imageUrl: "https://image.vaogiac.com/bit-mat.jpg",
+        affiliateUrl: "https://s.shopee.vn/4AymLr1G17",
       },
     ],
   },

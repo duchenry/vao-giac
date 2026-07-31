@@ -41,7 +41,7 @@ export const GUIDED_SESSION_PREVIEW_SECONDS = 30;
  * public/guides/vao-giac-so-tay-toi-nay.pdf
  */
 export const SHARED_SLEEP_GUIDE_URL =
-  "/guides/vao-giac-so-tay-toi-nay.pdf";
+  "https://pdf.vaogiac.com/vao-giac-so-tay-toi-nay.pdf";
 
 export const guidedSessionSlugs: GuidedSessionSlug[] = [
   "dau-oc-cham-lai",
