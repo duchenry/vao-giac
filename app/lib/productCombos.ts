@@ -16,8 +16,13 @@ export type ProductCombo = {
 };
 
 /**
- * Điền link Shopee affiliate và ảnh thật trước khi launch.
- * Link trống sẽ được UI hiển thị như một gợi ý chưa mở bán, không điều hướng.
+ * Sáu combo đầu tiên được dùng trên trang kết quả và thay đổi
+ * theo yếu tố bên ngoài mà người dùng đã chọn trong quiz.
+ *
+ * Ba combo cuối được dùng cố định trên ba trang /nghe tương ứng.
+ *
+ * Điền link affiliate và ảnh thật trước khi mở bán. Link trống
+ * được UI hiển thị là "Sắp cập nhật" và không điều hướng.
  */
 export const productCombos: Record<
   string,
@@ -191,6 +196,102 @@ export const productCombos: Record<
         tag: "Dịu hơn",
         reason:
           "Một lựa chọn nhẹ hơn khi bạn vẫn cần ánh sáng vào buổi tối.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+    ],
+  },
+
+  /**
+   * Combo cố định cho /nghe/dau-oc-cham-lai.
+   */
+  "mind-active-kit": {
+    id: "mind-active-kit",
+    title: "Gợi ý cho lúc đầu óc còn bận rộn",
+    subtitle:
+      "Hai lựa chọn đơn giản giúp giảm những việc bạn phải giữ trong đầu khi đã nằm xuống.",
+    description:
+      "Sản phẩm chỉ hỗ trợ tạo một khoảng chuyển nhẹ trước khi nghỉ; không phải cách điều trị mất ngủ.",
+    products: [
+      {
+        id: "listen-bedside-notebook",
+        title: "Sổ nhỏ đầu giường",
+        tag: "Ghi ra",
+        reason:
+          "Dùng để ghi nhanh việc còn dang dở thay vì tiếp tục giữ mọi thứ trong đầu.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+      {
+        id: "listen-alarm-clock",
+        title: "Đồng hồ báo thức riêng",
+        tag: "Để điện thoại xa hơn",
+        reason:
+          "Giúp bạn không cần đặt điện thoại cạnh giường chỉ để xem giờ hoặc đặt báo thức.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+    ],
+  },
+
+  /**
+   * Combo cố định cho /nghe/co-the-tha-long.
+   */
+  "body-tension-kit": {
+    id: "body-tension-kit",
+    title: "Gợi ý để tư thế nằm dễ chịu hơn",
+    subtitle:
+      "Dành cho lúc cơ thể cần thêm điểm tựa hoặc cảm giác thoáng hơn khi nằm.",
+    description:
+      "Hãy chọn theo tư thế và cảm giác thực tế của bạn; không có một sản phẩm phù hợp với tất cả mọi người.",
+    products: [
+      {
+        id: "listen-support-pillow",
+        title: "Gối tạo thêm điểm tựa",
+        tag: "Tư thế dễ chịu hơn",
+        reason:
+          "Có thể dùng để kê tay, chân hoặc tạo thêm điểm tựa khi bạn thường xuyên phải đổi tư thế.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+      {
+        id: "listen-breathable-pillowcase",
+        title: "Vỏ gối mềm, thoáng khí",
+        tag: "Bớt nóng và bí",
+        reason:
+          "Phù hợp khi vùng đầu, cổ hoặc mặt thường nóng và khó chịu lúc nằm.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+    ],
+  },
+
+  /**
+   * Combo cố định cho /nghe/ngu-lai.
+   */
+  "early-return-kit": {
+    id: "early-return-kit",
+    title: "Gợi ý hạn chế tỉnh hẳn giữa đêm",
+    subtitle:
+      "Dành cho lúc bạn cần ánh sáng vừa đủ hoặc muốn giữ không gian tối để tiếp tục nghỉ.",
+    description:
+      "Mục tiêu là hạn chế những kích thích không cần thiết sau khi tỉnh giấc, không phải ép cơ thể phải ngủ lại.",
+    products: [
+      {
+        id: "listen-motion-night-light",
+        title: "Đèn ngủ ánh sáng ấm",
+        tag: "Không phải bật đèn lớn",
+        reason:
+          "Cung cấp vừa đủ ánh sáng khi bạn cần rời giường mà không phải bật đèn phòng quá sáng.",
+        imageUrl: null,
+        affiliateUrl: "",
+      },
+      {
+        id: "listen-soft-sleep-mask",
+        title: "Bịt mắt ngủ mềm",
+        tag: "Giữ không gian tối",
+        reason:
+          "Hữu ích khi ánh sáng ngoài phòng hoặc ánh sáng buổi sớm làm bạn khó trở lại trạng thái nghỉ.",
         imageUrl: null,
         affiliateUrl: "",
       },

@@ -6,9 +6,14 @@ import {
 } from "../../lib/productCombos";
 import { trackEvent } from "../../lib/clientEvents";
 
+export type ProductComboPlacement =
+  | "result"
+  | "listen";
+
 type ProductComboSectionProps = {
   comboId: string;
   resultId: string;
+  placement?: ProductComboPlacement;
 };
 
 function ProductImage({
@@ -42,19 +47,26 @@ function ProductImage({
 export function ProductComboSection({
   comboId,
   resultId,
+  placement = "result",
 }: ProductComboSectionProps) {
   const combo = getProductCombo(
     comboId,
   );
 
+  const eyebrow =
+    placement === "listen"
+      ? "GỢI Ý CHO PHIÊN NGHE NÀY"
+      : "GỢI Ý DỰA TRÊN LỰA CHỌN CỦA BẠN";
+
   return (
     <section
       aria-labelledby="product-combo-title"
       data-result-id={resultId}
+      data-placement={placement}
       className="mt-6 rounded-3xl border border-white/10 bg-white/[0.04] p-5"
     >
       <p className="text-[11px] font-medium tracking-wide text-violet-200/70">
-        GỢI Ý DỰA TRÊN LỰA CHỌN CỦA BẠN
+        {eyebrow}
       </p>
 
       <h2
@@ -113,11 +125,12 @@ export function ProductComboSection({
                           "affiliate_clicked",
                         resultId,
                         comboId,
+                        productId:
+                          product.id,
                         metadata: {
-                          productId:
-                            product.id,
                           productTag:
                             product.tag,
+                          placement,
                         },
                       });
                     }}
@@ -137,9 +150,9 @@ export function ProductComboSection({
       </div>
 
       <p className="mt-4 text-center text-[11px] leading-4 text-white/35">
-        Chỉ tham khảo lựa chọn phù hợp
-        với nhu cầu thực tế; bạn không
-        cần mua cả bộ.
+        Bạn không cần mua cả bộ. Một số
+        liên kết có thể là liên kết tiếp
+        thị; bạn không trả thêm chi phí.
       </p>
     </section>
   );

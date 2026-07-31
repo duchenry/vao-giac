@@ -213,7 +213,7 @@ export function LeadCaptureModal({
       ) {
         setEmailError(
           data.error ??
-            "Chưa thể tiếp nhận yêu cầu lúc này. Bạn có thể nhận phiên qua Messenger.",
+            "Hiện chưa thể gửi qua email. Bạn có thể nhận audio và PDF qua Messenger.",
         );
 
         return;
@@ -233,7 +233,7 @@ export function LeadCaptureModal({
       setView("email-success");
     } catch {
       setEmailError(
-        "Có lỗi kết nối. Hãy thử lại sau.",
+        "Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.",
       );
     } finally {
       setIsSubmitting(false);
@@ -330,11 +330,11 @@ export function LeadCaptureModal({
                 id="messenger-modal-title"
                 className="mt-2 text-2xl font-semibold leading-tight"
               >
-                Nhận audio đầy đủ và PDF
+                Nhận audio đầy đủ và PDF miễn phí
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-white/62">
-                Vào Giấc sẽ gửi phiên nghe phù hợp và một PDF hướng dẫn dùng chung. Với kết quả này, hãy bắt đầu từ {guidedSession.recommendedGuideSection}.
+                Bạn sẽ nhận được phiên nghe đầy đủ và PDF hướng dẫn đi kèm. Trong PDF, hãy bắt đầu từ {guidedSession.recommendedGuideSection}.
               </p>
             </div>
 
@@ -361,7 +361,7 @@ export function LeadCaptureModal({
                 <span className="mx-1 font-medium text-white/88">
                   {keyword}
                 </span>
-                để nhận đúng bộ tài liệu.
+                để nhận đúng audio và PDF.
               </p>
             </div>
 
@@ -375,17 +375,15 @@ export function LeadCaptureModal({
                 }
                 className="mt-4 flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-violet-500 to-blue-500 px-5 py-4 text-sm font-semibold text-white shadow-[0_0_36px_rgba(139,92,246,0.35)] transition active:scale-[0.99]"
               >
-                Mở Messenger để nhận
-                phiên
+                Nhận audio và PDF qua Messenger
               </a>
             ) : (
               <div className="mt-4 rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] p-4">
                 <p className="text-sm leading-6 text-amber-100/75">
-                  Chưa có link Messenger
-                  của fanpage. Hãy thêm
-                  biến môi trường{" "}
-                  NEXT_PUBLIC_MESSENGER_PAGE_URL
-                  để bật nút nhận phiên.
+                  Hiện chưa thể nhận qua
+                  Messenger. Bạn vẫn có
+                  thể chọn nhận qua email
+                  bên dưới.
                 </p>
               </div>
             )}
@@ -402,7 +400,8 @@ export function LeadCaptureModal({
             </button>
 
             <p className="mt-3 text-center text-[11px] leading-5 text-white/46">
-              Mã không hiện? Gửi
+              Nếu tin nhắn chưa có sẵn,
+              hãy gửi mã
               <code className="ml-1 rounded-md bg-white/[0.06] px-1.5 py-0.5 font-medium tracking-wide text-white/68">
                 {keyword}
               </code>
@@ -432,7 +431,7 @@ export function LeadCaptureModal({
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-white/55">
-                Nhập email để nhận audio đầy đủ, PDF hướng dẫn và phần nên đọc trước dành cho kết quả của bạn.
+                Nhập email để nhận phiên nghe đầy đủ, PDF hướng dẫn đi kèm và gợi ý phần nên đọc trước.
               </p>
             </div>
 
@@ -496,16 +495,17 @@ export function LeadCaptureModal({
                 className="mt-4 w-full rounded-2xl bg-gradient-to-r from-violet-500 to-blue-500 px-5 py-4 text-sm font-semibold text-white shadow-[0_0_36px_rgba(139,92,246,0.35)] transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
               >
                 {isSubmitting
-                  ? "Đang xử lý..."
-                  : "Nhận audio và PDF"}
+                  ? "Đang gửi..."
+                  : "Gửi audio và PDF cho tôi"}
               </button>
             </form>
 
             <p className="mt-4 text-center text-[11px] leading-5 text-white/36">
               Không cần tạo tài khoản.
-              Bạn sẽ nhận phiên nghe và
-              một PDF hướng dẫn dùng chung,
-              đồng thời có thể hủy đăng
+              Khi gửi yêu cầu, bạn đồng ý
+              nhận audio, PDF và nội dung
+              liên quan từ Vào Giấc qua
+              email. Bạn có thể hủy đăng
               ký bất cứ lúc nào.
             </p>
           </>
@@ -516,22 +516,23 @@ export function LeadCaptureModal({
           <>
             <div className="mt-5 text-center">
               <p className="text-xs font-medium tracking-wide text-sky-300/85">
-                ĐÃ TIẾP NHẬN YÊU CẦU
+                YÊU CẦU ĐÃ ĐƯỢC GHI NHẬN
               </p>
 
               <h2
                 id="messenger-modal-title"
                 className="mt-2 text-2xl font-semibold leading-tight"
               >
-                Audio và PDF đang được gửi tới bạn
+                Audio và PDF sẽ được gửi tới email của bạn
               </h2>
 
               <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-white/55">
-                Hãy kiểm tra hộp thư của
+                Hãy kiểm tra hộp thư
                 <span className="mx-1 break-all font-medium text-white/78">
-                  {email}
+                  {email}.
                 </span>
-                và cả mục thư rác.
+                Nếu chưa thấy, hãy xem thêm
+                mục Thư rác hoặc Quảng cáo.
               </p>
             </div>
 
@@ -545,8 +546,8 @@ export function LeadCaptureModal({
                 }
                 className="mt-5 flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-violet-500 to-blue-500 px-5 py-4 text-sm font-semibold text-white shadow-[0_0_36px_rgba(139,92,246,0.35)] transition active:scale-[0.99]"
               >
-                Chưa thấy email? Nhận qua
-                Messenger
+                Chưa nhận được email? Nhận
+                qua Messenger
               </a>
             )}
 

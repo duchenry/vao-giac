@@ -250,7 +250,7 @@ export default function ResultPage() {
       <main className="cosmic-shell min-h-dvh px-4 py-5">
         <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full max-w-md items-center justify-center">
           <p className="text-sm text-white/60">
-            Đang kiểm tra kết quả...
+            Đang chuẩn bị phiên nghe...
           </p>
         </div>
       </main>
@@ -320,7 +320,7 @@ export default function ResultPage() {
 
           <div className="mt-4 text-center">
             <p className="text-xs font-medium tracking-wide text-violet-200/80">
-              PHIÊN PHÙ HỢP VỚI MỤC TIÊU TỐI NAY
+              PHIÊN NGHE PHÙ HỢP VỚI MỤC TIÊU TỐI NAY
             </p>
 
             <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight tracking-[-0.025em]">
