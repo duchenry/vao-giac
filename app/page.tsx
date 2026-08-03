@@ -1,13 +1,51 @@
 "use client";
 
+import {
+  useEffect,
+  useRef,
+} from "react";
 import { useRouter } from "next/navigation";
-import { saveSleepCheck } from "./lib/sleepStorage";
+import {
+  saveSleepCheck,
+} from "./lib/sleepStorage";
+import {
+  trackEvent,
+} from "./lib/clientEvents";
 import { QuizIcon } from "./components/quiz/QuizIcon";
 
 export default function HomePage() {
   const router = useRouter();
 
+  const hasTrackedPageView =
+    useRef(false);
+
+  useEffect(() => {
+    if (
+      hasTrackedPageView.current
+    ) {
+      return;
+    }
+
+    hasTrackedPageView.current = true;
+
+    void trackEvent({
+      eventName:
+        "landing_page_viewed",
+      metadata: {
+        pageVariant: "home_v1",
+      },
+    });
+  }, []);
+
   function startSleepCheck() {
+    void trackEvent({
+      eventName: "quiz_started",
+      metadata: {
+        entryPoint:
+          "home_primary_cta",
+      },
+    });
+
     saveSleepCheck({});
     router.push("/quiz");
   }
@@ -21,8 +59,9 @@ export default function HomePage() {
               <QuizIcon
                 name="late-moon"
                 className="h-[18px] w-[18px]"
-               />
+              />
             </div>
+
             <span className="text-base font-semibold tracking-wide">
               Vào Giấc
             </span>
@@ -43,8 +82,10 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-sm text-sm leading-6 text-white/68">
-            Trả lời vài câu ngắn để nhận một phiên hướng dẫn phù hợp với trạng
-            thái của bạn tối nay.
+            Trả lời vài câu ngắn để
+            nhận một phiên hướng dẫn
+            phù hợp với trạng thái của
+            bạn tối nay.
           </p>
 
           <button
@@ -63,15 +104,24 @@ export default function HomePage() {
           </button>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-white/60">
-            <span>Không cần tạo tài khoản</span>
-            <span aria-hidden="true">·</span>
-            <span>Lưu trên thiết bị</span>
+            <span>
+              Không cần tạo tài khoản
+            </span>
+
+            <span aria-hidden="true">
+              ·
+            </span>
+
+            <span>
+              Lưu trên thiết bị
+            </span>
           </div>
         </section>
 
         <section className="glass-card rounded-[2rem] p-5 text-left">
           <p className="text-sm font-semibold text-white/90">
-            Sau vài câu ngắn, bạn sẽ nhận được
+            Sau vài câu ngắn, bạn sẽ
+            nhận được
           </p>
 
           <div className="mt-4 space-y-3">
@@ -97,7 +147,9 @@ export default function HomePage() {
         </section>
 
         <p className="px-3 pb-2 pt-6 text-center text-[11px] leading-5 text-white/38">
-          Vào Giấc cung cấp nội dung thư giãn và không thay thế tư vấn y tế.
+          Vào Giấc cung cấp nội dung
+          thư giãn và không thay thế
+          tư vấn y tế.
         </p>
       </div>
     </main>

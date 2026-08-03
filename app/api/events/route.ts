@@ -2,6 +2,10 @@ import { createSupabaseAdmin } from "@/app/lib/supabaseAdmin";
 import { NextResponse } from "next/server";
 
 const ALLOWED_EVENT_NAMES = new Set([
+  "landing_page_viewed",
+  "quiz_started",
+  "quiz_step_completed",
+  "quiz_completed",
   "result_viewed",
   "lead_modal_opened",
   "audio_preview_started",
@@ -165,7 +169,11 @@ function consumeRateLimit(
   }
 
   existing.count += 1;
-  rateLimitStore.set(key, existing);
+
+  rateLimitStore.set(
+    key,
+    existing,
+  );
 
   return {
     allowed: true,
@@ -372,14 +380,17 @@ export async function POST(
     parseOptionalString(
       body.anonymousId,
     );
+
   const resultId =
     parseOptionalString(
       body.resultId,
     );
+
   const comboId =
     parseOptionalString(
       body.comboId,
     );
+
   const productId =
     parseOptionalString(
       body.productId,
@@ -438,7 +449,8 @@ export async function POST(
         .insert({
           anonymous_id:
             anonymousId.value,
-          event_name: eventName,
+          event_name:
+            eventName,
           result_id:
             resultId.value,
           combo_id:

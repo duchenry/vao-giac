@@ -1,11 +1,19 @@
 const ANONYMOUS_ID_KEY =
   "vao_giac_anonymous_id";
 
+const ATTRIBUTION_STORAGE_KEY =
+  "vao_giac_attribution";
+
 const MAX_ANONYMOUS_ID_LENGTH = 128;
+const MAX_ATTRIBUTION_VALUE_LENGTH = 200;
 
 let memoryAnonymousId = "";
 
 export type ClientEventName =
+  | "landing_page_viewed"
+  | "quiz_started"
+  | "quiz_step_completed"
+  | "quiz_completed"
   | "result_viewed"
   | "lead_modal_opened"
   | "audio_preview_started"
@@ -26,10 +34,17 @@ export type TrackEventInput = {
   resultId?: string;
   comboId?: string;
   productId?: string;
-  metadata?: Record<
-    string,
-    unknown
-  >;
+  metadata?: Record<string, unknown>;
+};
+
+type AttributionMetadata = {
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmContent?: string;
+  utmTerm?: string;
+  landingPath?: string;
+  referrerHost?: string;
 };
 
 function createAnonymousId() {
@@ -93,6 +108,155 @@ export function getAnonymousId() {
   }
 }
 
+function sanitizeAttributionValue(
+  value: string | null | undefined,
+) {
+  if (!value) return undefined;
+
+  const cleanValue = value
+    .trim()
+    .slice(0, MAX_ATTRIBUTION_VALUE_LENGTH);
+
+  return cleanValue || undefined;
+}
+
+function getReferrerHost() {
+  if (
+    typeof document === "undefined" ||
+    !document.referrer
+  ) {
+    return undefined;
+  }
+
+  try {
+    return sanitizeAttributionValue(
+      new URL(document.referrer).hostname,
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+function readStoredAttribution():
+  | AttributionMetadata
+  | undefined {
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+
+  try {
+    const storedValue =
+      window.sessionStorage.getItem(
+        ATTRIBUTION_STORAGE_KEY,
+      );
+
+    if (!storedValue) {
+      return undefined;
+    }
+
+    const parsedValue =
+      JSON.parse(storedValue);
+
+    if (
+      typeof parsedValue !== "object" ||
+      parsedValue === null ||
+      Array.isArray(parsedValue)
+    ) {
+      return undefined;
+    }
+
+    return parsedValue as AttributionMetadata;
+  } catch {
+    return undefined;
+  }
+}
+
+function saveAttribution(
+  attribution: AttributionMetadata,
+) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    window.sessionStorage.setItem(
+      ATTRIBUTION_STORAGE_KEY,
+      JSON.stringify(attribution),
+    );
+  } catch {
+    /**
+     * Tracking vẫn tiếp tục nếu
+     * sessionStorage không khả dụng.
+     */
+  }
+}
+
+function getAttributionMetadata():
+  AttributionMetadata {
+  if (typeof window === "undefined") {
+    return {};
+  }
+
+  const searchParams =
+    new URLSearchParams(
+      window.location.search,
+    );
+
+  const currentAttribution: AttributionMetadata =
+    {
+      utmSource:
+        sanitizeAttributionValue(
+          searchParams.get("utm_source"),
+        ),
+      utmMedium:
+        sanitizeAttributionValue(
+          searchParams.get("utm_medium"),
+        ),
+      utmCampaign:
+        sanitizeAttributionValue(
+          searchParams.get("utm_campaign"),
+        ),
+      utmContent:
+        sanitizeAttributionValue(
+          searchParams.get("utm_content"),
+        ),
+      utmTerm:
+        sanitizeAttributionValue(
+          searchParams.get("utm_term"),
+        ),
+      landingPath:
+        sanitizeAttributionValue(
+          `${window.location.pathname}${window.location.search}`,
+        ),
+      referrerHost:
+        getReferrerHost(),
+    };
+
+  const hasCurrentUtm = Boolean(
+    currentAttribution.utmSource ||
+      currentAttribution.utmMedium ||
+      currentAttribution.utmCampaign ||
+      currentAttribution.utmContent ||
+      currentAttribution.utmTerm,
+  );
+
+  const storedAttribution =
+    readStoredAttribution();
+
+  if (
+    storedAttribution &&
+    !hasCurrentUtm
+  ) {
+    return storedAttribution;
+  }
+
+  saveAttribution(
+    currentAttribution,
+  );
+
+  return currentAttribution;
+}
+
 function getCurrentPagePath() {
   if (typeof window === "undefined") {
     return undefined;
@@ -106,6 +270,9 @@ export async function trackEvent(
 ): Promise<void> {
   const pagePath =
     getCurrentPagePath();
+
+  const attribution =
+    getAttributionMetadata();
 
   try {
     await fetch("/api/events", {
@@ -125,10 +292,11 @@ export async function trackEvent(
         comboId: input.comboId,
         productId: input.productId,
         metadata: {
+          ...(input.metadata ?? {}),
+          ...attribution,
           ...(pagePath
             ? { pagePath }
             : {}),
-          ...(input.metadata ?? {}),
         },
       }),
     });
